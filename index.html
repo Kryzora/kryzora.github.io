@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kryzora Realms</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0a14;font-family:'Nunito',sans-serif;font-weight:800;overflow:hidden;color:#fff}
+#c3d{display:block;width:100vw;height:100vh}
+.hidden{display:none!important}
+
+/* HUD */
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5;pointer-events:none}
+.chip{background:rgba(12,12,24,.8);border:1px solid #ffffff22;border-radius:10px;padding:6px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#xpwrap{flex:1;min-width:160px;background:rgba(12,12,24,.8);border:1px solid #ffffff22;border-radius:10px;padding:6px 12px;font-size:12px}
+#xpbar-o{height:7px;background:#333a55;border-radius:4px;overflow:hidden;margin-top:3px}
+#xpbar{height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#ffd700);transition:width .4s}
+#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(12,12,24,.8);border:1px solid #ffffff22;border-radius:10px;padding:8px 18px;font-size:13px;z-index:5;color:#cdd}
+#prompt{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);background:rgba(10,10,22,.9);border:2px solid #ffd700;border-radius:12px;padding:10px 22px;font-size:15px;z-index:6;color:#ffe;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#starter{position:fixed;inset:0;z-index:21;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#1a2340,#0a0a14)}
+#starter{display:none}#starter:not(.hidden){display:flex}
+#starter h2{color:#7fd6ff;font-size:30px;margin-bottom:24px;text-shadow:2px 2px 0 #2a6a9a}
+#customize{position:fixed;inset:0;z-index:21;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#1a2340,#0a0a14)}
+#customize{display:none}#customize:not(.hidden){display:flex}
+#customize h2{color:#7fd6ff;font-size:30px;margin-bottom:22px;text-shadow:2px 2px 0 #2a6a9a}
+.crow{display:flex;align-items:center;gap:12px;margin:8px 0}
+.crow label{width:70px;text-align:right;font-size:16px;color:#cde}
+#cust-name{padding:9px 12px;font-size:17px;border-radius:8px;border:2px solid #ffd700;background:#fff;color:#222;width:220px;font-family:inherit;font-weight:700}
+.sw{display:flex;gap:8px}
+.swb{width:34px;height:34px;border-radius:8px;border:3px solid #ffffff22;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.swb.sel{border-color:#ffd700;transform:scale(1.15)}
+#starter-cards{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.scard{background:#232338;border:3px solid #444;border-radius:16px;padding:16px;text-align:center;cursor:pointer;width:180px;transition:all .15s}
+.scard:hover{border-color:#ffd700;transform:translateY(-6px);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.scard canvas{background:#12121e;border-radius:10px}
+.scard .sn{color:#ffd700;font-size:20px;font-weight:800;margin:8px 0 2px}
+.scard .stp{display:inline-block;color:#fff;font-size:13px;padding:2px 12px;border-radius:10px}
+
+/* TITLE */
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#1a2340,#0a0a14);text-align:center}
+#title h1{font-family:'Pixelify Sans',monospace;font-size:64px;color:#7fd6ff;text-shadow:3px 3px 0 #2a6a9a,0 0 26px #7fd6ff55}
+#title .s{color:#9ab;margin:6px 0 30px;font-size:16px}
+.btn{padding:14px 42px;font-size:20px;font-weight:800;font-family:inherit;border:none;border-radius:12px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3a9bd9,#2980b9);box-shadow:0 5px 0 #1f6fa5,0 8px 14px rgba(0,0,0,.35);margin:5px}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 #1f6fa5}
+.btn.green{background:linear-gradient(180deg,#2ecc71,#27ae60);box-shadow:0 5px 0 #1e8449,0 8px 14px rgba(0,0,0,.35)}
+.btn.red{background:linear-gradient(180deg,#ef6657,#e74c3c);box-shadow:0 5px 0 #b5392c,0 8px 14px rgba(0,0,0,.35)}
+.btn.small{padding:10px 18px;font-size:16px}
+#title .help{margin-top:26px;color:#7a8aa0;font-size:12px;line-height:1.8}
+
+/* BATTLE UI */
+#battle-ui{position:fixed;inset:0;z-index:8;display:none;pointer-events:none}
+#bnames{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px}
+.bcard{background:rgba(12,12,24,.82);border:2px solid #ffffff33;border-radius:12px;padding:8px 14px;min-width:180px}
+.bcard .nm{font-size:15px}.bcard .lv{font-size:12px;color:#bcd;float:right}
+.hpo{height:9px;background:#333a55;border-radius:5px;overflow:hidden;margin-top:5px}
+.hpi{height:100%;border-radius:5px;transition:width .4s}
+.hp-g{background:linear-gradient(90deg,#2ecc71,#8bd94a)}.hp-y{background:linear-gradient(90deg,#f1a009,#ffc107)}.hp-r{background:linear-gradient(90deg,#e0392b,#ff5722)}
+.bcard .ht{font-size:11px;color:#cde;text-align:right;margin-top:2px}
+#bbottom{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(12,12,24,.92);border-top:3px solid #ffffff33;display:flex;pointer-events:auto}
+#btext{flex:1;padding:16px 20px;font-size:16px;display:flex;align-items:center;line-height:1.5}
+#bacts{width:280px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.abtn{font-size:17px;font-weight:800;border:none;border-radius:10px;cursor:pointer;color:#fff}
+#a-fight{background:#f0803a}#a-bag{background:#f8d030;color:#333}#a-party{background:#78c850}#a-run{background:#68a0f8}
+.abtn:disabled{opacity:.45}
+#bagmenu{position:absolute;right:0;bottom:0;width:280px;background:rgba(12,12,24,.96);border-top:3px solid #ffffff33;border-left:3px solid #ffffff33;padding:10px;display:none;flex-direction:column;gap:6px;pointer-events:auto}
+.bagbtn{padding:10px;font-size:14px;font-weight:800;border:none;border-radius:8px;cursor:pointer;color:#fff;text-align:left}
+
+/* MATH */
+#math{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center}
+#mbox{background:linear-gradient(180deg,#222244,#16162c);border:3px solid #ffd700;border-radius:18px;padding:26px 34px;text-align:center;max-width:500px;width:92%;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#mtimer{font-size:44px;color:#ffd700;font-weight:800}
+#mbar-o{height:9px;background:#3a3a4e;border-radius:5px;overflow:hidden;margin:9px 0 8px}
+#mbar{height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#ffd700)}
+#mlabel{color:#aeb6d0;font-size:14px;margin-bottom:12px}
+#mq{font-size:38px;font-weight:800;margin-bottom:20px}
+#mchoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc{padding:16px;font-size:24px;font-weight:800;background:#33384e;color:#fff;border:2px solid #5a607c;border-radius:12px;cursor:pointer}
+.mc:hover{border-color:#ffd700;background:#41486a}
+.mc.ok{background:#27ae60;border-color:#2ecc71}.mc.no{background:#c0392b;border-color:#e74c3c}
+
+/* PARTY */
+#party{position:fixed;inset:0;z-index:14;display:none;flex-direction:column;background:#12121e}
+#party h2{text-align:center;color:#ffd700;padding:14px;font-size:22px;border-bottom:2px solid #333}
+#box{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;background:#0e0e1a}
+#box h2{text-align:center;color:#7fd6ff;padding:12px;font-size:22px;border-bottom:2px solid #333}
+.boxlabel{color:#8fd;font-size:13px;padding:8px 16px 2px}
+.boxgrid{padding:8px 14px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;overflow:auto}
+.boxcell{background:#232338;border:2px solid #555;border-radius:10px;padding:6px;text-align:center;cursor:pointer}
+.boxcell:hover{border-color:#ffd700}
+.boxcell .bn{color:#ffd700;font-size:12px;margin-top:3px}
+.boxcell .bi{color:#9ab;font-size:11px}
+#plist{flex:1;padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;overflow:auto}
+.pcell{background:#232338;border:2px solid #555;border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+.pcell:hover{border-color:#7fd6ff}
+.pcell.selected{border-color:#7fd6ff;box-shadow:0 0 12px #7fd6ff88;background:#26314a}
+.pcell canvas{background:#1a1a2a;border-radius:8px}
+.pcell .pn{color:#ffd700;font-size:14px;margin-top:6px}
+.pcell .pi{color:#aab;font-size:12px}
+.size-badge{display:inline-block;background:#ffd70022;border:1px solid #ffd700;color:#ffd700;border-radius:6px;padding:0 6px;font-size:11px}
+#candybar{padding:6px 14px 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.candybtn{background:#232338;color:#fff;border:2px solid #555;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.candybtn:hover:not(:disabled){filter:brightness(1.2)}
+.candybtn:disabled{opacity:.35;cursor:default}
+
+#flash{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:800;z-index:15;display:none;text-shadow:2px 2px 0 #000;pointer-events:none;text-align:center}
+#loaderr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#111;color:#f88;text-align:center;padding:30px;z-index:30;font-size:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="chip" id="c-name">🧢 Trainer</div>
+  <div class="chip" id="c-party">🎒 1</div>
+  <div class="chip" id="c-poke">⚪ 10</div>
+  <div class="chip" id="c-great">🔵 0</div>
+  <div class="chip" id="c-ultra">🟡 0</div>
+  <div class="chip" id="c-pot">💚 5</div>
+  <div class="chip" id="c-money">💰 500</div>
+  <div class="chip" id="c-badge">🏅 0/8</div>
+  <div class="chip" id="c-settings" style="cursor:pointer" onclick="openSettings()">⚙️</div>
+  <div id="xpwrap">Lv.<span id="c-lvl">5</span> — <span id="c-lead">—</span> <span class="size-badge" id="c-size">M</span><div id="xpbar-o"><div id="xpbar"></div></div></div>
+</div>
+<div id="hint" class="hidden">WASD / Arrows to move · walk in tall grass to find monsters · P = Party · E = interact</div>
+<div id="prompt"></div>
+
+<!-- TITLE -->
+<div id="title">
+  <h1>KRYZORA REALMS</h1>
+  <div class="s">🌋 Explore the Vandara Region 🌊</div>
+  <button class="btn" id="continue-btn" style="display:none" onclick="loadGame()">▶ CONTINUE</button>
+  <button class="btn green" onclick="newGameStart()">NEW GAME</button>
+  <div class="help">
+    Move: <b>WASD</b> or <b>Arrow keys</b> &nbsp;•&nbsp; <b>P</b> = Party &nbsp;•&nbsp; <b>B</b> = PC Box &nbsp;•&nbsp; <b>E</b> = interact<br>
+    Walk in the tall grass to meet wild monsters. Talk to <b>?</b> Quiz Masters for prizes.<br>
+    Pick a move to attack — sometimes you land a CRITICAL hit!<br>
+    Beat the <b>8 Gyms</b> for badges, catch monsters, earn XP &amp; XP Candies! Drag the <b>mouse</b> to look around, scroll to zoom.
+  </div>
+</div>
+
+<!-- CUSTOMIZE -->
+<div id="customize" class="hidden">
+  <h2>Create Your Trainer</h2>
+  <div class="crow"><label>Name</label><input id="cust-name" maxlength="12" value="Kai" placeholder="Your name"></div>
+  <div class="crow"><label>Shirt</label><div class="sw" id="sw-shirt"></div></div>
+  <div class="crow"><label>Cap</label><div class="sw" id="sw-cap"></div></div>
+  <div class="crow"><label>Skin</label><div class="sw" id="sw-skin"></div></div>
+  <button class="btn green" style="margin-top:18px" onclick="goStarter()">Next →</button>
+</div>
+
+<!-- STARTER SELECT -->
+<div id="starter" class="hidden">
+  <h2>Choose your first monster!</h2>
+  <div id="starter-cards"></div>
+</div>
+
+<!-- BATTLE UI -->
+<div id="battle-ui">
+  <div id="bnames">
+    <div class="bcard"><span class="nm" id="e-nm"></span><span class="lv" id="e-lv"></span><div class="hpo"><div class="hpi hp-g" id="e-hp"></div></div><div class="ht" id="e-ht"></div></div>
+    <div class="bcard"><span class="nm" id="p-nm"></span><span class="lv" id="p-lv"></span><div class="hpo"><div class="hpi hp-g" id="p-hp"></div></div><div class="ht" id="p-ht"></div></div>
+  </div>
+  <div id="bbottom">
+    <div id="btext">A wild monster appeared!</div>
+    <div id="bacts">
+      <button class="abtn" id="a-fight" onclick="openMoves()">⚔️ Fight</button>
+      <button class="abtn" id="a-bag" onclick="openBag()">🎒 Bag</button>
+      <button class="abtn" id="a-party" onclick="showParty()">🐾 Party</button>
+      <button class="abtn" id="a-run" onclick="battleRun()">🏃 Run</button>
+    </div>
+  </div>
+  <div id="bagmenu"></div>
+</div>
+
+<!-- MATH -->
+<div id="math">
+  <div id="mbox">
+    <div id="mtimer">10.0</div>
+    <div id="mbar-o"><div id="mbar"></div></div>
+    <div id="mlabel">Solve to attack!</div>
+    <div id="mq"></div>
+    <div id="mchoices"></div>
+  </div>
+</div>
+
+<!-- PARTY -->
+<div id="party">
+  <h2>🐾 Your Party</h2>
+  <div id="candybar"></div>
+  <div id="plist"></div>
+  <button class="btn red small" style="margin:14px;align-self:center" onclick="closeParty()">Back</button>
+</div>
+
+<!-- PC BOX -->
+<div id="box">
+  <h2>💻 PC Box</h2>
+  <div class="boxlabel">Party (click to deposit — keep at least 1)</div>
+  <div id="box-party" class="boxgrid"></div>
+  <div class="boxlabel">Box (click to withdraw to party)</div>
+  <div id="box-list" class="boxgrid"></div>
+  <button class="btn red small" style="margin:14px;align-self:center" onclick="closeBox()">Back</button>
+</div>
+
+<div id="flash"></div>
+<div id="loaderr">⚠️ Could not load the 3D engine (needs an internet connection the first time).<br>Please connect to the internet and refresh this page.</div>
+
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script>
+"use strict";
+if(!window.THREE){document.getElementById('loaderr').style.display='flex';}
+else{ (function(){
+
+// ============================================================
+// CORE 3D SETUP
+// ============================================================
+const canvas=document.getElementById('c3d');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,300);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+const worldScene=new THREE.Scene();
+worldScene.background=new THREE.Color(0x8fd0ff);
+worldScene.fog=new THREE.Fog(0x8fd0ff,40,110);
+const battleScene=new THREE.Scene();
+battleScene.background=new THREE.Color(0x0d1030);
+const interiorScene=new THREE.Scene();
+interiorScene.background=new THREE.Color(0x2a2438);
+
+function addLights(sc){
+  sc.add(new THREE.AmbientLight(0xffffff,0.8));
+  const d=new THREE.DirectionalLight(0xffffff,0.6);d.position.set(20,40,15);sc.add(d);
+}
+addLights(worldScene);addLights(battleScene);addLights(interiorScene);
+
+// ============================================================
+// SPECIES (original creatures) + sizes
+// ============================================================
+// XP Candies come in sizes XXS -> XXL (bigger = more XP)
+const CANDY=[['XXS',15],['XS',35],['S',70],['M',140],['L',280],['XL',560],['XXL',1200]];
+const CANDYXP={}; CANDY.forEach(([n,x])=>CANDYXP[n]=x);
+const CANDYCOL={XXS:'#8aa0b8',XS:'#7ab0d0',S:'#5ad0c0',M:'#4ac8f0',L:'#8fe08a',XL:'#f0d060',XXL:'#f08ac0'};
+const TYPES={Fire:0xf0803a,Water:0x5b8fd0,Grass:0x5aa03c,Electric:0xf0d030,Rock:0x9a8f7a,Ghost:0x8a5fb0,Normal:0xc0a878,Ice:0x8fd8e8,Bug:0xa8b820,Dragon:0x6a4ad0,Flying:0xa890f0,Legend:0xffd700};
+const SPECIES=[
+ // base starters (indices 0,1,2)
+ {name:'Flarepup', type:'Fire',     c1:0xe8642a, c2:0xffcf5a, shape:'quad',  evo:'Blazehound', evoLvl:16},
+ {name:'Dewfin', type:'Water',    c1:0x3a9ad0, c2:0xdfeefc, shape:'blob',  evo:'Wavecrest', evoLvl:16},
+ {name:'Sporel', type:'Grass',    c1:0x5aa03c, c2:0xcdeeb0, shape:'blob',  evo:'Bramblefox',   evoLvl:16},
+ // other catchable base/mid
+ {name:'Sparkit', type:'Electric', c1:0xf0d030, c2:0x8a5a10, shape:'quad',  evo:'Thundynx',   evoLvl:18},
+ {name:'Pebblit',  type:'Rock',     c1:0x9a8f7a, c2:0x5a4f3a, shape:'rock',  evo:'Craggarok', evoLvl:24},
+ {name:'Phantle',     type:'Ghost',    c1:0x8a5fb0, c2:0x2a1a4a, shape:'ghost', evo:'Duskwraith', evoLvl:26},
+ {name:'Chickree',  type:'Normal',   c1:0xc8a86a, c2:0x7a5a30, shape:'bird',  evo:'Galewing',  evoLvl:18},
+ {name:'Snowkit', type:'Ice',      c1:0x8fd8e8, c2:0xffffff, shape:'blob',  evo:'Blizzarok',  evoLvl:22},
+ {name:'Nibbit',  type:'Bug',      c1:0x9ac83a, c2:0xd04a4a, shape:'bird',  evo:'Swarmoth', evoLvl:16},
+ {name:'Wyrmling',type:'Dragon',  c1:0x6a7ad0, c2:0xe0e8f0, shape:'quad',  evo:'Dracovar',  evoLvl:30},
+ // evolved forms
+ {name:'Blazehound',type:'Fire',     c1:0xd0401a, c2:0xffb03a, shape:'quad',  evo:'Pyrothar', evoLvl:34},
+ {name:'Pyrothar',type:'Fire',     c1:0xb02810, c2:0xff8020, shape:'quad'},
+ {name:'Wavecrest',type:'Water',    c1:0x2a7ac0, c2:0xcfeaff, shape:'blob',  evo:'Tsunareth', evoLvl:34},
+ {name:'Tsunareth',type:'Water',    c1:0x1a5aa0, c2:0xbfe0f8, shape:'blob'},
+ {name:'Bramblefox',  type:'Grass',    c1:0x3a8a2c, c2:0xbfe6a0, shape:'quad',  evo:'Yggthorn', evoLvl:32},
+ {name:'Yggthorn',type:'Grass',    c1:0x2a7a1c, c2:0xd05a8a, shape:'blob'},
+ {name:'Thundynx',  type:'Electric', c1:0xf0c020, c2:0x3a2a10, shape:'quad'},
+ {name:'Craggarok',type:'Rock',     c1:0x8a7f6a, c2:0x4a4030, shape:'rock'},
+ {name:'Duskwraith',type:'Ghost',    c1:0x5a3a8a, c2:0x1a0a3a, shape:'ghost'},
+ {name:'Galewing', type:'Flying',   c1:0xa88a5a, c2:0x6a4a20, shape:'bird'},
+ {name:'Blizzarok', type:'Ice',      c1:0x6ac0e0, c2:0xffffff, shape:'blob'},
+ {name:'Swarmoth',type:'Bug',      c1:0x8ab82a, c2:0xe8d050, shape:'bird'},
+ {name:'Dracovar', type:'Dragon',   c1:0x4a3ac0, c2:0xe8e8f8, shape:'dragon'},
+ // legendary (finale boss)
+ {name:'Nebulax',type:'Legend',  c1:0x2ecccc, c2:0xffd700, shape:'dragon'},
+ // gift creature waiting in your room
+ {name:'Cubbin',    type:'Normal',   c1:0xb08a5a, c2:0xf0e4cc, shape:'quad'},
+];
+const byName={}; SPECIES.forEach((s,i)=>byName[s.name]=i);
+const spByName=n=>SPECIES[byName[n]];
+const WILDPOOL=[0,1,2,3,4,5,6,7,8,9]; // base/mid forms appear in the wild
+const STARTER=SPECIES[0];
+// type effectiveness
+const CHART={
+ Fire:{Grass:2,Ice:2,Bug:2,Water:.5,Fire:.5,Rock:.5,Dragon:.5},
+ Water:{Fire:2,Rock:2,Water:.5,Grass:.5,Dragon:.5},
+ Grass:{Water:2,Rock:2,Fire:.5,Grass:.5,Flying:.5,Bug:.5,Dragon:.5},
+ Electric:{Water:2,Flying:2,Electric:.5,Grass:.5,Dragon:.5},
+ Ice:{Grass:2,Flying:2,Dragon:2,Fire:.5,Water:.5,Ice:.5},
+ Rock:{Fire:2,Ice:2,Flying:2,Bug:2},
+ Ghost:{Ghost:2,Normal:0},
+ Normal:{Rock:.5,Ghost:0},
+ Bug:{Grass:2,Fire:.5,Flying:.5,Rock:.5,Ghost:.5},
+ Dragon:{Dragon:2},
+ Flying:{Grass:2,Bug:2,Electric:.5,Rock:.5},
+ Legend:{}
+};
+function getEff(a,d){const r=CHART[a];return r&&(d in r)?r[d]:1;}
+function effText(m){return m===0?"It had no effect…":m<1?"Not very effective…":m>1?"Super effective!":"";}
+// moves
+const TYPEMOVES={
+ Fire:[['Ember',40],['Flame Burst',72]],Water:[['Bubble',40],['Aqua Jet',68]],Grass:[['Vine Whip',42],['Leaf Blade',70]],
+ Electric:[['Spark',42],['Thunderbolt',72]],Ice:[['Ice Shard',42],['Frost Beam',70]],Rock:[['Rock Toss',48],['Boulder Smash',74]],
+ Ghost:[['Lick',35],['Shadow Ball',70]],Normal:[['Scratch',40],['Body Slam',66]],Bug:[['Bug Bite',44],['Signal Beam',68]],
+ Dragon:[['Dragon Breath',48],['Dragon Claw',74]],Flying:[['Gust',42],['Air Slash',70]],Legend:[['Cosmic Ray',80],['Star Storm',95]]
+};
+function movesFor(type){const m=[{name:'Tackle',type:'Normal',power:40}];(TYPEMOVES[type]||[]).forEach(([n,p])=>m.push({name:n,type,power:p}));return m.slice(0,3);}
+
+// build a 3D creature (group of primitives)
+function mixColor(a,b,t){const ar=(a>>16)&255,ag=(a>>8)&255,ab=a&255,br=(b>>16)&255,bg=(b>>8)&255,bb=b&255;return (Math.round(ar+(br-ar)*t)<<16)|(Math.round(ag+(bg-ag)*t)<<8)|Math.round(ab+(bb-ab)*t);}
+function makeCreature(sp,scale,shiny){
+  const g=new THREE.Group();
+  const tint=c=>shiny?mixColor(c,0xffe680,0.45):c, em=shiny?0x8a7000:0x000000;
+  const m1=new THREE.MeshLambertMaterial({color:tint(sp.c1),emissive:em});
+  const m2=new THREE.MeshLambertMaterial({color:tint(sp.c2),emissive:em});
+  const dark=new THREE.MeshLambertMaterial({color:0x1a1a1a});
+  const white=new THREE.MeshLambertMaterial({color:0xffffff});
+  if(shiny){for(let i=0;i<7;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(0.16),new THREE.MeshBasicMaterial({color:0xfff2a0}));s.position.set((Math.random()-.5)*2,0.5+Math.random()*1.8,(Math.random()-.5)*1.2);g.add(s);}}
+  function eye(x,y,z){const e=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,12),white);e.position.set(x,y,z);g.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,8),dark);p.position.set(x,y,z+0.12);g.add(p);}
+  if(sp.shape==='blob'){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.9,18,16),m1);b.position.y=0.95;b.scale.y=0.92;g.add(b);
+    const belly=new THREE.Mesh(new THREE.SphereGeometry(0.55,14,12),m2);belly.position.set(0,0.8,0.5);belly.scale.z=0.5;g.add(belly);
+  }else if(sp.shape==='quad'){
+    const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.9,1.7),m1);b.position.y=1.0;g.add(b);
+    const h=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.85,0.8),m1);h.position.set(0,1.25,0.8);g.add(h);
+    [[-0.45,0.7],[0.45,0.7],[-0.45,-0.6],[0.45,-0.6]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.6,0.28),m1);l.position.set(x,0.3,z);g.add(l);});
+    const tail=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.7,8),m2);tail.position.set(0,1.1,-1.0);tail.rotation.x=-1.0;g.add(tail);
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.5,6),m1);ear.position.set(-0.3,1.75,0.8);g.add(ear);
+    const ear2=ear.clone();ear2.position.x=0.3;g.add(ear2);
+  }else if(sp.shape==='rock'){
+    const b=new THREE.Mesh(new THREE.DodecahedronGeometry(0.95,0),m1);b.position.y=1.0;g.add(b);
+    [[-1.0,0.9],[1.0,0.9]].forEach(([x,y])=>{const a=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4),m1);a.position.set(x,y,0);g.add(a);});
+  }else if(sp.shape==='ghost'){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.85,16,14,0,Math.PI*2,0,Math.PI*0.62),m1);b.position.y=1.1;g.add(b);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.6,0.5,16),m1);base.position.y=0.7;g.add(base);
+  }else if(sp.shape==='bird'){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.75,16,14),m1);b.position.y=1.0;g.add(b);
+    const beak=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.4,6),m2);beak.position.set(0,1.05,0.8);beak.rotation.x=Math.PI/2;g.add(beak);
+    const w1=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.4,0.1),m2);w1.position.set(-0.8,1.0,0);g.add(w1);
+    const w2=w1.clone();w2.position.x=0.8;g.add(w2);
+  }else if(sp.shape==='dragon'){
+    const b=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.0,1.9),m1);b.position.y=1.05;g.add(b);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.46,0.9,10),m1);neck.position.set(0,1.55,0.7);neck.rotation.x=0.55;g.add(neck);
+    const h=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.62,0.9),m1);h.position.set(0,1.9,1.1);g.add(h);
+    const snout=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.36,0.55),m2);snout.position.set(0,1.78,1.55);g.add(snout);
+    [-0.22,0.22].forEach(x=>{const horn=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.55,6),m2);horn.position.set(x,2.35,0.95);horn.rotation.x=-0.35;g.add(horn);});
+    // big wings
+    [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.1,1.0),m2);w.position.set(s*1.15,1.6,-0.15);w.rotation.z=s*0.55;w.rotation.y=s*0.35;g.add(w);});
+    // legs
+    [[-0.42,0.62],[0.42,0.62],[-0.42,-0.62],[0.42,-0.62]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.62,0.32),m1);l.position.set(x,0.31,z);g.add(l);});
+    // long segmented tail
+    for(let i=0;i<4;i++){const seg=0.32-i*0.05;const t=new THREE.Mesh(new THREE.BoxGeometry(seg,seg,0.5),m1);t.position.set(0,1.0-i*0.08,-1.05-i*0.45);g.add(t);}
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(0.24,0.55,6),m2);tip.position.set(0,0.7,-2.85);tip.rotation.x=-Math.PI/2;g.add(tip);
+    // dragon eyes on the head
+    [-0.19,0.19].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,10),white);e.position.set(x,1.98,1.42);g.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8),dark);p.position.set(x,1.98,1.52);g.add(p);});
+  }
+  // place eyes on the actual head/front of each body shape (dragon already has its own)
+  if(sp.shape!=='dragon'){
+    let ex=0.28,ey=1.12,ez=0.92;                          // sit ON the surface so they clearly protrude
+    if(sp.shape==='quad'){ex=0.26;ey=1.42;ez=1.28;}       // on the head, which sits forward & up
+    else if(sp.shape==='bird'){ex=0.24;ey=1.12;ez=0.76;}
+    else if(sp.shape==='rock'){ex=0.32;ey=1.15;ez=0.94;}
+    else if(sp.shape==='ghost'){ex=0.26;ey=1.32;ez=0.82;}
+    else if(sp.shape==='blob'){ex=0.28;ey=1.12;ez=0.92;}
+    eye(-ex,ey,ez);eye(ex,ey,ez);
+  }
+  g.scale.setScalar(scale||1);
+  return g;
+}
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const S={mode:'title', keys:{}, party:[], box:[], balls:{poke:10,great:0,ultra:0,master:0}, potions:5, money:500,
+  enemy:null, lead:null, moveCD:0, encStep:0, mathCb:null, mathTimer:null, mathStart:0, busy:false,
+  gymBattle:false, currentGym:null, badges:0, nearGym:null, nearCenter:false, nearShop:false, nearLegend:false,
+  legendBattle:false, finaleReady:false, gameWon:false, curMove:null, nearQuiz:null, quizNpc:null, candyTarget:null, shinyCharm:false,
+  caught:0, wins:0, shiniesFound:0, nearSide:null, sideNpc:null,
+  interiorRoom:null, interiorReturn:null, room:null, roomCD:0, eeveeTaken:false, eeveeShiny:false,
+  candies:{XXS:0,XS:0,S:2,M:1,L:0,XL:0,XXL:0}};
+function giveCandy(){ // returns a random candy size, weighted toward smaller
+  const roll=Math.random(); const size = roll<.4?'XXS':roll<.68?'XS':roll<.85?'S':roll<.94?'M':roll<.98?'L':roll<.995?'XL':'XXL';
+  S.candies[size]++; return size;
+}
+function useCandy(size){
+  if(S.candies[size]<=0)return;
+  const target=(S.candyTarget&&S.party.includes(S.candyTarget))?S.candyTarget:S.lead;
+  S.candies[size]--; gainXpTo(target,CANDYXP[size]);
+  showFlash(`${target.name} got +${CANDYXP[size]} XP from an ${size} Candy!`,CANDYCOL[size]);
+  if(S.mode==='party')renderPartyMenu();  // re-render only (don't touch S.mode / _prevMode)
+  updateHud();
+}
+window.useCandy=useCandy;
+
+function mkMon(sp,lvl){
+  const hp=Math.floor(46+lvl*7);            // beefier so battles aren't one-shots
+  return {sp,name:sp.name,type:sp.type,lvl,maxHp:hp,hp,atk:Math.floor(7+lvl*1.7),xp:0,moves:movesFor(sp.type)};
+}
+
+// ============================================================
+// WORLD
+// ============================================================
+const WORLD=170; // half-extent — WAY bigger world
+// custom island outline (not a circle) — radius varies with angle
+// ---- Custom-shaped continent (inspired by a region map — NOT a circle) ----
+// City/gym spots scattered around the map at varying distances (lumpy coastline).
+const CITY=[[-20,-78],[34,-84],[96,-34],[104,34],[52,92],[-40,98],[-98,46],[-104,-30]];
+// The landmass = big central body + a blob at each city + a blob at each midpoint,
+// so the whole continent is one connected, irregular shape surrounded by ocean.
+const LAND=[[0,0,66]];
+for(let i=0;i<CITY.length;i++){LAND.push([CITY[i][0],CITY[i][1],38]);const n=CITY[(i+1)%CITY.length];LAND.push([(CITY[i][0]+n[0])/2,(CITY[i][1]+n[1])/2,31]);}
+function landDist(x,z){let b=-1e9;for(const L of LAND){const d=L[2]-Math.hypot(x-L[0],z-L[1]);if(d>b)b=d;}return b;}
+function onLand(x,z){return landDist(x,z)>0;}
+// walkable paths (roads AND bridges over water) — you can always walk on a path
+let paths=[];
+function distToSeg(px,pz,x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,l2=dx*dx+dz*dz;let t=l2?((px-x1)*dx+(pz-z1)*dz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+dx*t),pz-(z1+dz*t));}
+function onPath(x,z){for(const p of paths){if(distToSeg(x,z,p.x1,p.z1,p.x2,p.z2)<p.w/2+1.5)return true;}return false;}
+let player, grassPatches=[], solids=[], gyms=[], legendShrine=null, quizNpcs=[], quizMeshes=[], sideNpcs=[], sideMeshes=[], houses=[];
+const centerPos={x:16,z:12}, shopPos={x:-16,z:12}, legendPos={x:0,z:-38};
+function gymBuilding(x,z,roofColor){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(10,5.5,9),new THREE.MeshLambertMaterial({color:0xd8d0c4}));body.position.y=2.75;g.add(body);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,3.4,4),new THREE.MeshLambertMaterial({color:roofColor}));roof.position.y=7.2;roof.rotation.y=Math.PI/4;g.add(roof);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(2.4,3.4,0.3),new THREE.MeshLambertMaterial({color:0x2a1e14}));door.position.set(0,1.7,4.6);g.add(door);
+  const pil=new THREE.MeshLambertMaterial({color:0xefe9dd});
+  [-3.5,3.5].forEach(px=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,5,8),pil);p.position.set(px,2.5,4.6);g.add(p);});
+  g.position.set(x,0,z);worldScene.add(g);
+}
+function makeHouse(x,z,roof,scale,fx,fz){
+  const s=scale||1; if(fx===undefined){fx=0;fz=0;} // door faces this point (town center)
+  const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(5*s,3.2*s,4.5*s),new THREE.MeshLambertMaterial({color:0xe8dcc4}));b.position.y=1.6*s;g.add(b);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(3.9*s,1.8*s,4),new THREE.MeshLambertMaterial({color:roof}));r.position.y=4.1*s;r.rotation.y=Math.PI/4;g.add(r);
+  const d=new THREE.Mesh(new THREE.BoxGeometry(1.2*s,2*s,0.2),new THREE.MeshLambertMaterial({color:0x4a3018}));d.position.set(0,1*s,2.3*s);g.add(d);
+  const w=new THREE.MeshLambertMaterial({color:0x9fd0e0});[-1.4*s,1.4*s].forEach(wx=>{const win=new THREE.Mesh(new THREE.BoxGeometry(0.9*s,0.9*s,0.15),w);win.position.set(wx,1.9*s,2.28*s);g.add(win);});
+  const dirx=fx-x, dirz=fz-z, dl=Math.hypot(dirx,dirz)||1;
+  g.position.set(x,0,z);g.rotation.y=Math.atan2(dirx,dirz);worldScene.add(g);solids.push({x,z,r:3.0*s});
+  // record the door (in front, facing the town center) so the house can be entered
+  houses.push({x,z,door:{x:x+(dirx/dl)*3.6*s, z:z+(dirz/dl)*3.6*s}});
+}
+function makeCity(cx,cz){
+  // irregular town ground — a few overlapping dirt patches, NOT a clean circle
+  const pmat=new THREE.MeshLambertMaterial({color:0xcabfa6});
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const px=cx+Math.cos(a)*7*(0.4+Math.random()), pz=cz+Math.sin(a)*7*(0.4+Math.random());const pl=new THREE.Mesh(new THREE.CircleGeometry(9+Math.random()*5,16),pmat);pl.rotation.x=-Math.PI/2;pl.position.set(px,0.05,pz);worldScene.add(pl);}
+  const roofs=[0xc0392b,0x2980b9,0x27ae60,0xd4a017,0x8e44ad,0xd35400];
+  // scattered houses of MIXED sizes (small cottages + big buildings), doors facing the town square
+  const spots=[[-22,-7,2.2],[20,-17,1.5],[24,14,1.9],[-16,21,2.4],[-8,-23,1.6],[12,24,1.8]];
+  spots.forEach((sp,i)=>{const jx=sp[0]+(Math.random()-.5)*4, jz=sp[1]+(Math.random()-.5)*4;makeHouse(cx+jx,cz+jz,roofs[i%roofs.length],sp[2],cx,cz);});
+}
+function buildWorld(){
+  // OCEAN base — a huge deep-blue plane under everything (clearly water, not sand)
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2.6,WORLD*2.6),new THREE.MeshLambertMaterial({color:0x1e5fae}));
+  water.rotation.x=-Math.PI/2;water.position.y=-0.12;worldScene.add(water);
+  // CUSTOM CONTINENT — a thin sandy beach + green land disc for each blob of the landmass
+  const landMat=new THREE.MeshLambertMaterial({color:0x6ab04c}), sandMat=new THREE.MeshLambertMaterial({color:0xe6d7a0});
+  for(const L of LAND){
+    const beach=new THREE.Mesh(new THREE.CircleGeometry(L[2]+2,34),sandMat);beach.rotation.x=-Math.PI/2;beach.position.set(L[0],-0.05,L[1]);worldScene.add(beach);
+    const land=new THREE.Mesh(new THREE.CircleGeometry(L[2],34),landMat);land.rotation.x=-Math.PI/2;land.position.set(L[0],0.0,L[1]);worldScene.add(land);
+  }
+  // ROUTES — dirt paths connecting the towns (coastal loop + spokes from home); recorded as walkable, with plank bridges over water
+  const pmat=new THREE.MeshLambertMaterial({color:0xcdbb8b});
+  function pathSeg(x1,z1,x2,z2,w){w=w||6;const len=Math.hypot(x2-x1,z2-z1)+2;const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,len),pmat);pl.rotation.x=-Math.PI/2;pl.rotation.z=-Math.atan2(x2-x1,z2-z1);pl.position.set((x1+x2)/2,0.03,(z1+z2)/2);worldScene.add(pl);paths.push({x1,z1,x2,z2,w});
+    const steps=Math.ceil(len/4), plank=new THREE.MeshLambertMaterial({color:0x8a5a2c});
+    for(let k=0;k<=steps;k++){const t=k/steps,bx=x1+(x2-x1)*t,bz=z1+(z2-z1)*t;if(landDist(bx,bz)<1){const pk=new THREE.Mesh(new THREE.BoxGeometry(w+1.5,0.3,3),plank);pk.position.set(bx,0.12,bz);pk.rotation.y=Math.atan2(x2-x1,z2-z1);worldScene.add(pk);}}
+  }
+  for(let i=0;i<CITY.length;i++){pathSeg(CITY[i][0],CITY[i][1],CITY[(i+1)%CITY.length][0],CITY[(i+1)%CITY.length][1]);}
+  [0,2,7].forEach(i=>pathSeg(0,0,CITY[i][0],CITY[i][1])); // spokes from the home hub
+  // grass patches — SPREAD OUT (not clumped) and never inside a town/gym, so wild monsters appear as you explore
+  const gmat=new THREE.MeshLambertMaterial({color:0x3f8a2c});
+  const nearTown=(x,z)=>{for(const c of CITY){if(Math.hypot(x-c[0],z-c[1])<30)return true;}return Math.hypot(x-centerPos.x,z-centerPos.z)<16||Math.hypot(x-shopPos.x,z-shopPos.z)<16;};
+  for(let gx=-WORLD+16;gx<=WORLD-16;gx+=34){
+    for(let gz=-WORLD+16;gz<=WORLD-16;gz+=34){
+      const x=gx+Math.round((Math.random()-.5)*8), z=gz+Math.round((Math.random()-.5)*8);
+      if(landDist(x,z)<12)continue; // keep grass off the water/beach
+      if(nearTown(x,z))continue;    // no tall grass in or beside towns/gyms
+      const disc=new THREE.Mesh(new THREE.CircleGeometry(7,18),gmat);disc.rotation.x=-Math.PI/2;disc.position.set(x,0.04,z);worldScene.add(disc);
+      for(let b=0;b<11;b++){const bx=x+(Math.random()-.5)*12,bz=z+(Math.random()-.5)*12;if(Math.hypot(bx-x,bz-z)>7)continue;const bl=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.7+Math.random()*0.6,0.16),gmat);bl.position.set(bx,0.4,bz);worldScene.add(bl);}
+      grassPatches.push({x,z,r:7});
+    }
+  }
+  // trees — line the coastline (following the custom shape) + a few inland groves
+  const trunk=new THREE.MeshLambertMaterial({color:0x6a4a24}),leaf=new THREE.MeshLambertMaterial({color:0x2e6b22});
+  function placeTree(x,z,solid){const t=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,1.6,7),trunk);tr.position.y=0.8;t.add(tr);const lv=new THREE.Mesh(new THREE.ConeGeometry(1.5,2.6,8),leaf);lv.position.y=2.6;t.add(lv);const lv2=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.0,8),leaf);lv2.position.y=3.6;t.add(lv2);t.position.set(x,0,z);worldScene.add(t);if(solid!==false)solids.push({x,z,r:1.1});}
+  // coastline trees: a land cell whose neighbour is water gets a tree, tracing the coast
+  for(let x=-WORLD;x<=WORLD;x+=8)for(let z=-WORLD;z<=WORLD;z+=8){
+    if(onLand(x,z)&&(!onLand(x+8,z)||!onLand(x-8,z)||!onLand(x,z+8)||!onLand(x,z-8))){
+      if(Math.random()<0.75)placeTree(x+(Math.random()-.5)*3,z+(Math.random()-.5)*3);
+    }
+  }
+  // a few tidy inland groves (only where they land on solid ground, clear of towns)
+  [[-50,-30],[48,-40],[70,10],[10,50],[-60,20],[-30,-55]].forEach(([gx,gz])=>{if(landDist(gx,gz)<8)return;for(let k=0;k<6;k++){const a=k/6*Math.PI*2;placeTree(gx+Math.cos(a)*4,gz+Math.sin(a)*4);}});
+  // healing Center near spawn
+  const bh=new THREE.Group();
+  const cb=new THREE.Mesh(new THREE.BoxGeometry(7,4,6),new THREE.MeshLambertMaterial({color:0xf2ece0}));cb.position.y=2;bh.add(cb);
+  const cr=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.4,4),new THREE.MeshLambertMaterial({color:0xe0392b}));cr.position.y=5.2;cr.rotation.y=Math.PI/4;bh.add(cr);
+  const cross=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.4,0.2),new THREE.MeshLambertMaterial({color:0xffffff}));cross.position.set(0,3,3.05);bh.add(cross);
+  const cross2=cross.clone();cross2.rotation.z=Math.PI/2;bh.add(cross2);
+  bh.position.set(centerPos.x,0,centerPos.z);worldScene.add(bh);solids.push({x:centerPos.x,z:centerPos.z,r:4.5});
+  // Shop (buy items with $)
+  const sh=new THREE.Group();
+  const sb=new THREE.Mesh(new THREE.BoxGeometry(7,4,6),new THREE.MeshLambertMaterial({color:0xe8e0d0}));sb.position.y=2;sh.add(sb);
+  const sr=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.2,4),new THREE.MeshLambertMaterial({color:0x3a6ad0}));sr.position.y=5.1;sr.rotation.y=Math.PI/4;sh.add(sr);
+  const awn=new THREE.Mesh(new THREE.BoxGeometry(7.4,0.5,1.6),new THREE.MeshLambertMaterial({color:0xf0c030}));awn.position.set(0,3.4,3.4);sh.add(awn);
+  sh.position.set(shopPos.x,0,shopPos.z);worldScene.add(sh);solids.push({x:shopPos.x,z:shopPos.z,r:4.5});
+  // Legendary shrine (finale) — a glowing pedestal
+  const shrine=new THREE.Group();
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3,1.4,12),new THREE.MeshLambertMaterial({color:0x6a6a8a}));ped.position.y=0.7;shrine.add(ped);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(1.3,20,16),new THREE.MeshLambertMaterial({color:0x2ecccc,emissive:0x1a8a8a}));orb.position.y=3;shrine.add(orb);shrine._orb=orb;
+  shrine.position.set(legendPos.x,0,legendPos.z);worldScene.add(shrine);legendShrine=shrine;solids.push({x:legendPos.x,z:legendPos.z,r:3});
+  // 8 GYMS (walk up & press E to challenge) — placed evenly in a ring, gentle level ramp
+  const gymDefs=[
+    {type:'Grass',   sp:SPECIES[2],lvl:5,  name:'Thorne',    roof:0x2ecc71,badge:'Leaf Badge'},
+    {type:'Water',   sp:SPECIES[1],lvl:7,  name:'Nerida', roof:0x3a6ad0,badge:'Wave Badge'},
+    {type:'Electric',sp:SPECIES[3],lvl:9,  name:'Surge',   roof:0xf0d030,badge:'Spark Badge'},
+    {type:'Rock',    sp:SPECIES[4],lvl:12, name:'Cragen',  roof:0x9a8f7a,badge:'Stone Badge'},
+    {type:'Ghost',   sp:SPECIES[5],lvl:14, name:'Wraithe',   roof:0x8a5fb0,badge:'Shade Badge'},
+    {type:'Ice',     sp:SPECIES[7],lvl:16, name:'Glacia',  roof:0x8fd8e8,badge:'Frost Badge'},
+    {type:'Bug',     sp:SPECIES[8],lvl:18, name:'Silken',    roof:0xa8b820,badge:'Swarm Badge'},
+    {type:'Dragon',  sp:SPECIES[9],lvl:20, name:'Vorlath', roof:0x6a4ad0,badge:'Dragon Badge'},
+  ];
+  gymDefs.forEach((gd,i)=>{gd.x=CITY[i][0];gd.z=CITY[i][1];makeCity(gd.x,gd.z);gymBuilding(gd.x,gd.z,gd.roof);solids.push({x:gd.x,z:gd.z,r:6});gyms.push({...gd,beaten:false});});
+  // QUIZ MASTERS (answer a question for a prize)
+  const quizDefs=[
+    {x:-30,z:2,   name:'Quiz Master Sig', reward:'candyXL',    rewardText:'an XL Candy 🍬', qi:0},
+    {x:32,z:-8,   name:'Quiz Master Rae', reward:'ultra3',     rewardText:'3 Ultra Balls', qi:1},
+    {x:2,z:34,    name:'Quiz Master Bo',  reward:'money',      rewardText:'$1500', qi:2},
+    {x:-46,z:-40, name:'Quiz Master Kip', reward:'candyXXL',   rewardText:'an XXL Candy 🍬', qi:3},
+    {x:44,z:38,   name:'Quiz Master Zed', reward:'master',     rewardText:'a MASTER BALL 🟣', qi:4},
+    {x:-56,z:52,  name:'Sage Orin',       reward:'shinylegend',rewardText:'a ✨SHINY LEGENDARY (Dracovar)!', qi:5},
+  ];
+  quizDefs.forEach(qd=>{makeQuizNpc(qd.x,qd.z);solids.push({x:qd.x,z:qd.z,r:1.4});quizNpcs.push({...qd,done:false});});
+  // SIDE-QUEST NPCs ( ! marker )
+  const sideDefs=[
+    {x:-14,z:-24, name:'Ranger Tess', ask:'Catch 3 monsters!',        need:()=>S.caught>=3,      prog:()=>S.caught+'/3 caught',   give:()=>{S.money+=800;S.balls.great+=3;}, rew:'$800 + 3 Great Balls'},
+    {x:26,z:18,   name:'Coach Rilo',  ask:'Win 6 wild battles!',       need:()=>S.wins>=6,        prog:()=>S.wins+'/6 wins',       give:()=>{S.money+=600;S.candies.L+=2;},   rew:'$600 + 2 L Candies'},
+    {x:-8,z:44,   name:'Elder Fen',   ask:'Earn 3 Gym Badges!',        need:()=>S.badges>=3,      prog:()=>S.badges+'/3 badges',   give:()=>{S.balls.ultra+=4;S.money+=500;}, rew:'4 Ultra Balls + $500'},
+    {x:40,z:-30,  name:'Collector Ivy',ask:'Catch a ✨SHINY monster!',need:()=>S.shiniesFound>=1,prog:()=>'sparkly ones in the wild', give:()=>{S.money+=2000;S.candies.XL+=1;}, rew:'$2000 + XL Candy'},
+  ];
+  sideDefs.forEach(sd=>{makeSideNpc(sd.x,sd.z);solids.push({x:sd.x,z:sd.z,r:1.4});sideNpcs.push({...sd,claimed:false});});
+  // YOUR house near spawn (enter it to reach your rooms)
+  makeHouse(0,-16,0xc0392b,1.7); houses[houses.length-1].isHome=true; houses[houses.length-1].door={x:0,z:-10};
+  // player
+  player=makeTrainer();player.position.set(0,0,0);worldScene.add(player);
+}
+function makeQuizNpc(x,z){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.6),new THREE.MeshLambertMaterial({color:0x2aa8c0}));body.position.y=0.9;g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.62,0.62),new THREE.MeshLambertMaterial({color:0xf0c89a}));head.position.y=1.95;g.add(head);
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(0.5,0.7,4),new THREE.MeshLambertMaterial({color:0x1a6a8a}));hat.position.y=2.55;hat.rotation.y=Math.PI/4;g.add(hat);
+  const mkg=new THREE.Group();
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.1,8,16),new THREE.MeshLambertMaterial({color:0xffd23a,emissive:0x6a5000}));ring.position.y=3.4;mkg.add(ring);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,8),new THREE.MeshLambertMaterial({color:0xffd23a,emissive:0x6a5000}));dot.position.y=2.95;mkg.add(dot);
+  g.add(mkg);g._mk=mkg;g._ring=ring;g.position.set(x,0,z);worldScene.add(g);quizMeshes.push(g);
+}
+function makeSideNpc(x,z){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.6),new THREE.MeshLambertMaterial({color:0x2ecc71}));body.position.y=0.9;g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.62,0.62),new THREE.MeshLambertMaterial({color:0xf0c89a}));head.position.y=1.95;g.add(head);
+  const hat=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.3,0.72),new THREE.MeshLambertMaterial({color:0x1a7a3a}));hat.position.y=2.4;g.add(hat);
+  const mkg=new THREE.Group();
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.5,0.14),new THREE.MeshLambertMaterial({color:0xffd23a,emissive:0x6a5000}));bar.position.y=3.35;mkg.add(bar);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,8),new THREE.MeshLambertMaterial({color:0xffd23a,emissive:0x6a5000}));dot.position.y=2.95;mkg.add(dot);
+  g.add(mkg);g._mk=mkg;g.position.set(x,0,z);worldScene.add(g);sideMeshes.push(g);
+}
+const custom={name:'Trainer', shirt:0xe74c3c, cap:0xd0202a, skin:0xf0c89a, pants:0x2a2a3a};
+const OUTFITS=[0xe74c3c,0x3a6ad0,0x2ecc71,0xf0b020,0x9a3ad0,0x2a2a3a];
+const CAPS=[0xd0202a,0x2a55c0,0x1e9a4a,0xd09010,0x7a2aa0,0x111111];
+const SKINS=[0xf7d7b5,0xf0c89a,0xd8a878,0xb5895e,0x8a5a3a,0x5a3a24];
+function makeTrainer(){
+  const g=new THREE.Group();
+  const skin=new THREE.MeshLambertMaterial({color:custom.skin}),shirt=new THREE.MeshLambertMaterial({color:custom.shirt}),pants=new THREE.MeshLambertMaterial({color:custom.pants}),cap=new THREE.MeshLambertMaterial({color:custom.cap});
+  // a limb = a pivot group at the joint, with the mesh hanging BELOW it (so it swings from the top)
+  const limb=(mat,w,h,d,px,py)=>{const p=new THREE.Group();p.position.set(px,py,0);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.y=-h/2;p.add(m);g.add(p);return{pivot:p,mesh:m};};
+  // two legs — pivot at the hips
+  const legL=limb(pants,0.3,0.8,0.42,-0.19,0.85), legR=limb(pants,0.3,0.8,0.42,0.19,0.85);
+  const shoe=(a,x)=>{const s=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.16,0.5),new THREE.MeshLambertMaterial({color:0x222}));s.position.set(0,-0.78,0.06);a.pivot.add(s);};
+  shoe(legL);shoe(legR);
+  // body
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.8,0.48),shirt);body.position.y=1.25;g.add(body);
+  // arms — pivot at the shoulders, hang down; hands at the bottom
+  const armL=limb(shirt,0.2,0.66,0.26,-0.52,1.6), armR=limb(shirt,0.2,0.66,0.26,0.52,1.6);
+  [armL,armR].forEach(a=>{const h=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.2,0.28),skin);h.position.y=-0.72;a.pivot.add(h);});
+  // head + cap + eyes
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.68,0.68),skin);head.position.y=2.0;g.add(head);
+  const capM=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.26,0.76),cap);capM.position.y=2.34;g.add(capM);
+  const brim=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.1,0.42),cap);brim.position.set(0,2.26,0.48);g.add(brim);
+  const eyeMat=new THREE.MeshLambertMaterial({color:0x1a1a1a});
+  [-0.16,0.16].forEach(x=>{const e=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.13,0.06),eyeMat);e.position.set(x,2.0,0.35);g.add(e);});
+  g._legs=[legL.pivot,legR.pivot];g._arms=[armL.pivot,armR.pivot];
+  return g;
+}
+function rebuildPlayer(){const pos=player?player.position.clone():new THREE.Vector3();const rot=player?player.rotation.y:0;if(player)worldScene.remove(player);player=makeTrainer();player.position.copy(pos);player.rotation.y=rot;worldScene.add(player);}
+buildWorld();
+
+// ============================================================
+// INPUT
+// ============================================================
+// the interact action (E key AND controller A button both call this directly)
+function doInteract(){
+  if(S.busy)return;
+  if(S.mode==='world'){
+    if(S.nearGym&&!S.nearGym.beaten)startGymBattle3d(S.nearGym);
+    else if(S.nearQuiz&&!S.nearQuiz.done)openQuiz(S.nearQuiz);
+    else if(S.nearSide)openSideQuest(S.nearSide);
+    else if(S.nearLegend&&S.finaleReady&&!S.gameWon){if(S.metLegend)startLegendBattle();else showLegendIntro();}
+    else if(S.nearShop)openShop();
+    else if(S.nearCenter){S.party.forEach(m=>m.hp=m.maxHp);showFlash('💚 Your team is fully healed!','#2ecc71');}
+    else if(S.nearHouse)enterInterior(S.nearHouse.isHome?'home1F':'house',S.nearHouse.door);
+  } else if(S.mode==='interior'){
+    interiorInteract();
+  }
+}
+addEventListener('keydown',e=>{S.keys[e.key.toLowerCase()]=true;
+  if(S.mode==='world'||S.mode==='interior'){
+    if(e.key==='p'||e.key==='P')showParty();
+    else if(e.key==='b'||e.key==='B')openBox();
+    else if(e.key==='e'||e.key==='E')doInteract();
+  }
+});
+addEventListener('keyup',e=>{S.keys[e.key.toLowerCase()]=false;});
+
+// ============================================================
+// OVERWORLD MOVEMENT
+// ============================================================
+let walkPhase=0, camYaw=0, camPitch=0.5, camDist=15;
+// mouse-drag orbit camera + wheel zoom
+canvas.addEventListener('mousedown',e=>{S._drag=true;S._mx=e.clientX;S._my=e.clientY;});
+addEventListener('mouseup',()=>S._drag=false);
+addEventListener('mousemove',e=>{if(!S._drag)return;camYaw-=(e.clientX-S._mx)*0.006;camPitch=Math.max(0.18,Math.min(1.2,camPitch+(e.clientY-S._my)*0.005));S._mx=e.clientX;S._my=e.clientY;});
+canvas.addEventListener('wheel',e=>{camDist=Math.max(7,Math.min(32,camDist+e.deltaY*0.02));e.preventDefault();},{passive:false});
+function updateWorld(dt){
+  let dx=0,dz=0;
+  if(S.keys['w']||S.keys['arrowup']||GPM.up)dz-=1;
+  if(S.keys['s']||S.keys['arrowdown']||GPM.down)dz+=1;
+  if(S.keys['a']||S.keys['arrowleft']||GPM.left)dx-=1;
+  if(S.keys['d']||S.keys['arrowright']||GPM.right)dx+=1;
+  const moving=dx||dz;
+  if(moving){
+    // movement is relative to the camera direction
+    const fx=-Math.sin(camYaw), fz=-Math.cos(camYaw), rx=Math.cos(camYaw), rz=-Math.sin(camYaw);
+    let mx=fx*(-dz)+rx*dx, mz=fz*(-dz)+rz*dx;
+    const len=Math.hypot(mx,mz)||1;mx/=len;mz/=len;
+    const spd=7*dt;
+    let nx=player.position.x+mx*spd, nz=player.position.z+mz*spd;
+    let blocked=false;for(const s of solids){if(Math.hypot(nx-s.x,nz-s.z)<s.r+0.5){blocked=true;break;}}
+    if(landDist(nx,nz)<2.5&&!onPath(nx,nz))blocked=true; // can't walk into the ocean — but paths & bridges ARE crossable
+    if(!blocked){player.position.x=nx;player.position.z=nz;}
+    player.rotation.y=Math.atan2(mx,mz);
+    // walk bob
+    walkPhase+=dt*11;const s=Math.sin(walkPhase);
+    player._legs[0].rotation.x=s*0.55;player._legs[1].rotation.x=-s*0.55;
+    player._arms[0].rotation.x=-s*0.5;player._arms[1].rotation.x=s*0.5;
+    // encounter check
+    S.encStep+=spd;
+    if(S.encStep>1.1){S.encStep=0;
+      for(const gp of grassPatches){if(Math.hypot(player.position.x-gp.x,player.position.z-gp.z)<gp.r){if(Math.random()<0.16){startBattle();break;}}}
+    }
+  }else{player._legs[0].rotation.x=0;player._legs[1].rotation.x=0;player._arms[0].rotation.x=0;player._arms[1].rotation.x=0;}
+  // proximity -> prompt
+  S.nearGym=null;S.nearCenter=false;S.nearShop=false;S.nearLegend=false;S.nearQuiz=null;S.nearSide=null;S.nearHouse=null;
+  for(const g of gyms){if(Math.hypot(player.position.x-g.x,player.position.z-g.z)<9){S.nearGym=g;break;}}
+  for(const q of quizNpcs){if(Math.hypot(player.position.x-q.x,player.position.z-q.z)<4){S.nearQuiz=q;break;}}
+  for(const s of sideNpcs){if(Math.hypot(player.position.x-s.x,player.position.z-s.z)<4){S.nearSide=s;break;}}
+  for(const h of houses){if(Math.hypot(player.position.x-h.door.x,player.position.z-h.door.z)<4){S.nearHouse=h;break;}}
+  if(Math.hypot(player.position.x-centerPos.x,player.position.z-centerPos.z)<8)S.nearCenter=true;
+  if(Math.hypot(player.position.x-shopPos.x,player.position.z-shopPos.z)<8)S.nearShop=true;
+  if(Math.hypot(player.position.x-legendPos.x,player.position.z-legendPos.z)<7)S.nearLegend=true;
+  if(legendShrine){legendShrine._orb.position.y=3+Math.sin(battleAnimT*2)*0.25;legendShrine._orb.rotation.y+=0.02;legendShrine.visible=S.finaleReady&&!S.gameWon;}
+  quizMeshes.forEach((m,i)=>{if(m._ring)m._ring.rotation.z+=0.05;if(m._mk)m._mk.position.y=Math.sin(battleAnimT*2+i)*0.15;if(quizNpcs[i]&&m._mk)m._mk.visible=!quizNpcs[i].done;});
+  sideMeshes.forEach((m,i)=>{if(m._mk){m._mk.position.y=Math.sin(battleAnimT*2+i+1)*0.15;m._mk.rotation.y+=0.03;if(sideNpcs[i])m._mk.visible=!sideNpcs[i].claimed;}});
+  const pr=document.getElementById('prompt');
+  if(S.nearGym){pr.style.display='block';pr.innerHTML=S.nearGym.beaten?`✅ ${S.nearGym.name}'s Gym — cleared (${S.nearGym.badge})`:`🏆 Press <b>E</b> to challenge ${S.nearGym.name}'s ${S.nearGym.type} Gym (Lv.${S.nearGym.lvl})`;}
+  else if(S.nearQuiz&&!S.nearQuiz.done){pr.style.display='block';pr.innerHTML=`❓ Press <b>E</b> — ${S.nearQuiz.name} offers ${S.nearQuiz.rewardText} for a question!`;}
+  else if(S.nearQuiz&&S.nearQuiz.done){pr.style.display='block';pr.innerHTML=`🧠 ${S.nearQuiz.name}: "Great mathing! I've no more prizes, but stop by anytime."`;}
+  else if(S.nearSide){pr.style.display='block';pr.innerHTML=S.nearSide.claimed?`✅ ${S.nearSide.name}: "Thanks again, hero!"`:`❗ Press <b>E</b> — ${S.nearSide.name}'s side quest`;}
+  else if(S.nearLegend&&S.finaleReady&&!S.gameWon){pr.style.display='block';pr.innerHTML='🌟 Press <b>E</b> to approach the legendary shrine!';}
+  else if(S.nearShop){pr.style.display='block';pr.innerHTML='🛒 Press <b>E</b> to shop';}
+  else if(S.nearCenter){pr.style.display='block';pr.innerHTML='💚 Press <b>E</b> to heal your team';}
+  else if(S.nearHouse){pr.style.display='block';pr.innerHTML=S.nearHouse.isHome?'🏠 Press <b>E</b> to enter your house':'🚪 Press <b>E</b> to enter this house';}
+  else pr.style.display='none';
+  // orbit camera (rotate with mouse drag, zoom with wheel)
+  const cx=player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist;
+  const cz=player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist;
+  const cy=player.position.y+Math.sin(camPitch)*camDist+1.5;
+  camera.position.lerp(new THREE.Vector3(cx,cy,cz),0.18);
+  camera.lookAt(player.position.x,player.position.y+2,player.position.z);
+}
+
+// ============================================================
+// BATTLE
+// ============================================================
+let bEnemyMesh=null,bPlayerMesh=null,battleAnimT=0;
+function frameBattleCam(){
+  // Compute the distance needed so BOTH creatures fit — at any window shape (wide or tall).
+  const vFov=camera.fov*Math.PI/180, aspect=Math.max(0.4,innerWidth/innerHeight);
+  const hFov=2*Math.atan(Math.tan(vFov/2)*aspect);
+  const halfW=4.8, halfH=2.9;                 // half-size of the area to keep in view
+  const dist=Math.max(halfH/Math.tan(vFov/2), halfW/Math.tan(hFov/2))+2.2;
+  camera.position.set(0, 4.4, dist);          // straight-on, slightly raised
+  camera.lookAt(0, 0.8, 0.1);                 // both creatures centered
+}
+addEventListener('resize',()=>{if(S.mode==='battle')frameBattleCam();});
+function buildBattleScene(arenaColor){
+  setMode('battle');
+  while(battleScene.children.length>2)battleScene.remove(battleScene.children[2]);
+  // domed backdrop so there's a real horizon instead of blank space
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(60,20,14),new THREE.MeshBasicMaterial({color:arenaColor||0x14224a,side:THREE.BackSide}));battleScene.add(sky);
+  // grassy battlefield
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(20,44),new THREE.MeshLambertMaterial({color:0x4f8a3a}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.28;battleScene.add(ground);
+  // two raised battle platforms (yours near, foe far)
+  function platform(x,z,col){
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(3,3.5,0.55,30),new THREE.MeshLambertMaterial({color:col}));p.position.set(x,-0.22,z);battleScene.add(p);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(3,0.13,8,34),new THREE.MeshLambertMaterial({color:0xdff0ff,emissive:0x2a4a6a}));rim.rotation.x=-Math.PI/2;rim.position.set(x,0.07,z);battleScene.add(rim);
+  }
+  platform(2.4,-2.4,0x8a7a52); platform(-2.4,2.8,0x6f9a4a);
+  // enemy stands at the far side FACING the camera/you; your monster is near, back to camera, facing the enemy
+  bEnemyMesh=makeCreature(S.enemy.sp,1,S.enemy.shiny);bEnemyMesh.position.set(2.4,0,-2.4);bEnemyMesh.rotation.y=0;battleScene.add(bEnemyMesh);
+  bPlayerMesh=makeCreature(S.lead.sp,1,S.lead.shiny);bPlayerMesh.position.set(-2.4,0,2.8);bPlayerMesh.rotation.y=Math.PI;battleScene.add(bPlayerMesh);
+  if(S.enemy&&S.enemy.shiny)shinyBurst(2.4,1.6,-2.4); // ✨ stars jump out when a shiny appears
+  frameBattleCam();
+  document.getElementById('battle-ui').style.display='block';
+  document.getElementById('bagmenu').style.display='none';
+  updateBattleCards();enableActs(true);S.busy=false;
+}
+function startBattle(){
+  S.busy=true;S.gymBattle=false;S.legendBattle=false;S.currentGym=null;
+  const sp=SPECIES[WILDPOOL[randInt(0,WILDPOOL.length-1)]];
+  const lvl=Math.max(2,S.lead.lvl+randInt(-3,0));
+  S.enemy=mkMon(sp,lvl);
+  S.enemy.shiny=Math.random()<(S.shinyCharm?0.25:0.09); // shiny chance (much higher with the Shiny Charm)
+  buildBattleScene(0x3a5a8a);
+  setBText(`A wild ${S.enemy.shiny?'✨SHINY ':''}${S.enemy.name} appeared!`);
+}
+function startGymBattle3d(gym){
+  S.busy=true;S.gymBattle=true;S.legendBattle=false;S.currentGym=gym;
+  S.enemy=mkMon(gym.sp,gym.lvl);
+  S.enemy.maxHp=Math.floor(S.enemy.maxHp*1.1);S.enemy.hp=S.enemy.maxHp; // mild boost only
+  buildBattleScene(0x5a3a6a);
+  setBText(`Gym Leader ${gym.name} sends out ${S.enemy.name}! Beat it to earn the ${gym.badge}!`);
+}
+// a real 3D old-man character (robe, beard, hat, glowing staff)
+function makeOldMan(){
+  const g=new THREE.Group();
+  const robe=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.95,2.0,10),new THREE.MeshLambertMaterial({color:0x3a5a9a}));robe.position.y=1.0;g.add(robe);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshLambertMaterial({color:0xf0c89a}));head.position.y=2.15;g.add(head);
+  const beard=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.7,8),new THREE.MeshLambertMaterial({color:0xf2f2f2}));beard.position.set(0,1.75,0.26);beard.rotation.x=Math.PI;g.add(beard);
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(0.5,0.95,10),new THREE.MeshLambertMaterial({color:0x23306a}));hat.position.y=2.75;g.add(hat);
+  const staff=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.3,6),new THREE.MeshLambertMaterial({color:0x7a5a2c}));staff.position.set(0.62,1.15,0.1);g.add(staff);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(0.19,10,8),new THREE.MeshLambertMaterial({color:0x2ecccc,emissive:0x1a8a8a}));orb.position.set(0.62,2.35,0.1);g.add(orb);g._orb=orb;
+  return g;
+}
+let cutMan=null, cutRunning=false;
+function clearCutscene(){cutRunning=false;if(cutMan){worldScene.remove(cutMan);cutMan=null;}}
+// cutscene: the old man walks up to the glowing portal, THEN talks to you
+function showLegendIntro(){
+  S.mode='cutscene';S.busy=true;
+  if(legendShrine)legendShrine.visible=true;
+  clearCutscene();
+  cutMan=makeOldMan();
+  const sx=legendPos.x-16, sz=legendPos.z-2, tx=legendPos.x+5, tz=legendPos.z+4;
+  cutMan.position.set(sx,0,sz);worldScene.add(cutMan);
+  cutRunning=true;const dur=2600,t0=performance.now();
+  (function walk(){
+    if(!cutRunning)return;
+    const t=Math.min(1,(performance.now()-t0)/dur);
+    cutMan.position.set(sx+(tx-sx)*t, Math.abs(Math.sin(t*20))*0.13, sz+(tz-sz)*t);
+    cutMan.rotation.y=Math.atan2(tx-sx,tz-sz);
+    if(cutMan._orb){cutMan._orb.rotation.y+=0.1;}
+    if(legendShrine&&legendShrine._orb)legendShrine._orb.position.y=3+Math.sin(performance.now()*0.004)*0.3;
+    // camera watches the portal and the approaching old man
+    camera.position.set(legendPos.x+13,7,legendPos.z+13);camera.lookAt(legendPos.x,2,legendPos.z);
+    if(t<1)requestAnimationFrame(walk);
+    else{cutMan.rotation.y=Math.atan2(player.position.x-cutMan.position.x,player.position.z-cutMan.position.z);showOldManDialog();}
+  })();
+}
+function showOldManDialog(){
+  let m=document.getElementById('oldman');
+  if(!m){m=document.createElement('div');m.id='oldman';m.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:18;display:flex;justify-content:center;padding:0 12px 22px';document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:rgba(16,16,40,.96);border:3px solid #ffd700;border-radius:16px;padding:20px 26px;width:620px;max-width:96%;text-align:center;box-shadow:0 12px 50px rgba(0,0,0,.6)">
+    <div style="font-size:13px;color:#ffd700;font-weight:800;margin-bottom:6px">🧙 Old Man</div>
+    <div id="oldman-text" style="font-size:19px;color:#fff;line-height:1.6;margin:2px 0 16px">"so... the myth is true. you there — do you think you are powerful enough to beat the legendary beast?"</div>
+    <div id="oldman-btns" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div></div>`;
+  const b=m.querySelector('#oldman-btns');
+  const yes=document.createElement('button');yes.className='btn green';yes.textContent="Yeah, I'm sure";yes.onclick=legendYes;
+  const no=document.createElement('button');no.className='btn';no.textContent="I don't know";no.onclick=legendNo;
+  b.appendChild(yes);b.appendChild(no);m.style.display='flex';
+}
+function legendGoBtn(label,after){
+  const b=document.getElementById('oldman-btns');b.innerHTML='';
+  const go=document.createElement('button');go.className='btn red';go.textContent=label;go.onclick=()=>{document.getElementById('oldman').style.display='none';S.busy=false;after();};b.appendChild(go);
+}
+function legendYes(){
+  S.balls.master=1;updateHud();
+  document.getElementById('oldman-text').textContent='"Then take this MASTER BALL. Go — and prove the myth true!"';
+  legendGoBtn('Face the Legendary! →',startLegendBattle);
+}
+function legendNo(){
+  S.balls.master=1;S.shinyCharm=true;updateHud();
+  document.getElementById('oldman-text').textContent='"You have to. But here — take this SHINY CHARM as your reward, and a MASTER BALL too. Now go!"';
+  legendGoBtn('Face the Legendary! →',()=>{showFlash('🌟 Got the SHINY CHARM! Shinies appear more often now!','#ffd700');startLegendBattle();});
+}
+function startLegendBattle(){
+  clearCutscene();
+  S.metLegend=true;
+  S.busy=true;S.legendBattle=true;S.gymBattle=false;S.currentGym=null;
+  const lvl=Math.max(35,S.lead.lvl+6);
+  S.enemy=mkMon(spByName('Nebulax'),lvl);
+  S.enemy.maxHp=Math.floor(S.enemy.maxHp*2.4);S.enemy.hp=S.enemy.maxHp;S.enemy.atk+=14; // FINAL BOSS — very tough
+  S.enemy.shiny=Math.random()<(S.shinyCharm?0.35:0.14); // re-rolls each time — run away & re-approach to hunt a shiny!
+  buildBattleScene(0x2a1a4a);
+  setBText(`The Legendary ${S.enemy.shiny?'✨SHINY ':''}Nebulax appears!`+(S.enemy.shiny?' Throw your MASTER BALL to catch it!':' Defeat it — or run and come back to hunt a shiny one!'));
+}
+function legendCaught(){
+  enableActs(false);
+  captureCutscene(()=>{
+    const c=mkMon(spByName('Nebulax'),Math.max(30,S.lead.lvl+4),6);c.hp=c.maxHp;
+    if(S.party.length<6)S.party.push(c);else S.box.push(c);
+    S.gameWon=true;S.legendBattle=false;updateHud();
+    showFlash('🎉 You caught the Legendary Nebulax! CHAMPION! 🏆','#ffd700');
+    setBText('Gotcha! Nebulax was caught! You are the Champion! 🏆');
+    setTimeout(endBattle,2600);
+  });
+}
+// cinematic capture: the trainer winds up like a baseball pitch and HURLS the Master Ball at the fallen dragon
+function captureCutscene(cb){
+  S.busy=true;
+  let finished=false;
+  const finish=()=>{ if(finished)return; finished=true; try{battleScene.remove(trainer);}catch(e){} try{battleScene.remove(ball);}catch(e){} cb&&cb(); };
+  // take the dragon out of the loop's bobbing so we can pose it, and hide your creature
+  const dragon=bEnemyMesh; bEnemyMesh=null;
+  if(bPlayerMesh)bPlayerMesh.visible=false;
+  // lay Nebulax down on the floor, collapsed on its side
+  if(dragon){dragon.rotation.set(0.2,0,1.25);dragon.position.set(1.7,0.45,-1.4);}
+  // cinematic camera
+  camera.position.set(-1.6,3.4,9.2);camera.lookAt(0.5,0.7,-0.5);
+  // the trainer, standing on your platform, facing the dragon
+  const trainer=makeTrainer();trainer.position.set(-2.6,0,2.9);
+  trainer.rotation.y=Math.atan2((dragon?dragon.position.x:1.7)-(-2.6),(dragon?dragon.position.z:-1.4)-2.9);
+  battleScene.add(trainer);
+  const arm=trainer._arms&&trainer._arms[1]?trainer._arms[1]:{rotation:{x:0}};
+  const ball=makeBallMesh();ball.scale.setScalar(0.7);ball.visible=false;battleScene.add(ball);
+  const hand=()=>({x:trainer.position.x+Math.sin(trainer.rotation.y)*0.7, y:2.05, z:trainer.position.z+Math.cos(trainer.rotation.y)*0.7});
+  const target={x:dragon?dragon.position.x:1.7, y:0.7, z:dragon?dragon.position.z:-1.4};
+  setBText('You wind up… and HURL the Master Ball! 🥎');
+  const t0=performance.now(), windMs=1150, flyMs=650;
+  let phase=0, ballT0=0;
+  (function anim(){
+    if(finished)return;
+    const el=performance.now()-t0;
+    if(phase===0){ // baseball windup — spin the throwing arm
+      arm.rotation.x=(el/windMs)*Math.PI*4;
+      if(el>=windMs){phase=1;arm.rotation.x=-1.5;ball.visible=true;const h=hand();ball.position.set(h.x,h.y,h.z);ballT0=performance.now();sfx('blip');}
+      requestAnimationFrame(anim);
+    }else if(phase===1){ // ball flies in an arc to the dragon
+      const ft=Math.min(1,(performance.now()-ballT0)/flyMs), h=hand();
+      ball.position.set(h.x+(target.x-h.x)*ft, h.y+(target.y-h.y)*ft+Math.sin(ft*Math.PI)*1.8, h.z+(target.z-h.z)*ft);
+      ball.rotation.x+=0.45;
+      if(ft>=1){phase=2;shinyBurst(target.x,target.y+0.4,target.z);ballT0=performance.now();}
+      requestAnimationFrame(anim);
+    }else if(phase===2){ // dragon gets sucked into the ball
+      const st=Math.min(1,(performance.now()-ballT0)/450);
+      if(dragon){dragon.scale.setScalar(Math.max(0.001,(1-st)));dragon.position.y=0.45-st*0.25;}
+      if(st>=1){if(dragon)dragon.visible=false;phase=3;ballT0=performance.now();ball.position.set(target.x,0.4,target.z);}
+      requestAnimationFrame(anim);
+    }else if(phase===3){ // the ball wobbles 3 times, then clicks shut
+      const wt=(performance.now()-ballT0)/1400;
+      ball.rotation.z=Math.sin(wt*Math.PI*6)*0.45*(1-wt);
+      if(wt>=1){sfx('catch');finish();}else requestAnimationFrame(anim);
+    }
+  })();
+  // hard safety net so the game never softlocks if animation frames are throttled
+  setTimeout(finish,6500);
+}
+// ---- SHOP ----
+const SHOP=[['poke','⚪ Poké Ball',80,'#78c850'],['great','🔵 Great Ball',250,'#3a6ad0'],['ultra','🟡 Ultra Ball',500,'#e0b020'],['potion','💚 Potion',80,'#f85888'],
+ ['S','🍬 S Candy (+70xp)',150,'#5ad0c0'],['L','🍬 L Candy (+280xp)',500,'#8fe08a'],['XL','🍬 XL Candy (+560xp)',900,'#f0d060']];
+function openShop(){
+  S.mode='shop';S.busy=true;
+  let m=document.getElementById('shopmodal');
+  if(!m){m=document.createElement('div');m.id='shopmodal';m.style.cssText='position:fixed;inset:0;z-index:16;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center';document.body.appendChild(m);}
+  drawShop(m);m.style.display='flex';
+}
+function drawShop(m){
+  m.innerHTML=`<div style="background:#1c1c30;border:3px solid #ffd700;border-radius:16px;padding:24px;width:440px;max-width:92%;text-align:center">
+    <div style="font-size:24px;color:#ffd700;font-weight:800;margin-bottom:4px">🛒 Kryzora Mart</div>
+    <div style="color:#bcd;margin-bottom:16px">Money: $<span id="shopmoney">${S.money}</span></div>
+    <div id="shoprows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn red small" style="margin-top:16px" onclick="closeShop()">Leave</button></div>`;
+  const rows=m.querySelector('#shoprows');
+  SHOP.forEach(([k,label,price,col])=>{
+    const r=document.createElement('button');r.className='bagbtn';r.style.cssText=`background:${col};display:flex;justify-content:space-between;align-items:center`;
+    r.innerHTML=`<span>${label}</span><span>Buy $${price}</span>`;
+    r.onclick=()=>{if(S.money>=price){S.money-=price;if(k==='potion')S.potions++;else if(CANDYXP[k]!=null)S.candies[k]++;else S.balls[k]++;updateHud();m.querySelector('#shopmoney').textContent=S.money;showFlash('Bought '+label+'!','#2ecc71');}else showFlash('Not enough money!','#e74c3c');};
+    rows.appendChild(r);
+  });
+}
+window.closeShop=function(){const m=document.getElementById('shopmodal');if(m)m.style.display='none';S.mode='world';S.busy=false;};
+function updateBattleCards(){
+  const e=S.enemy,p=S.lead;
+  document.getElementById('e-nm').textContent=(e.shiny?'✨ ':'')+e.name;document.getElementById('e-lv').textContent='Lv.'+e.lvl;
+  document.getElementById('e-ht').innerHTML=`<span style="color:#cde">${e.type}${e.shiny?' · ✨Shiny':''}</span>`;
+  document.getElementById('p-nm').textContent=(p.shiny?'✨ ':'')+p.name;document.getElementById('p-lv').textContent='Lv.'+p.lvl;
+  document.getElementById('p-ht').textContent=`${Math.max(0,Math.ceil(p.hp))}/${p.maxHp}`;
+  hpBar('e-hp',e.hp/e.maxHp);hpBar('p-hp',p.hp/p.maxHp);
+}
+function hpBar(id,f){const el=document.getElementById(id);f=Math.max(0,f);el.style.width=(f*100)+'%';el.className='hpi '+(f<.25?'hp-r':f<.5?'hp-y':'hp-g');}
+function setBText(t){document.getElementById('btext').textContent=t;}
+function enableActs(on){document.querySelectorAll('#bacts .abtn').forEach(b=>b.disabled=!on);}
+
+function openMoves(){
+  if(S.busy)return;
+  const m=document.getElementById('bagmenu');m.innerHTML='';
+  S.lead.moves.forEach(mv=>{
+    const col='#'+((TYPES[mv.type]||0xc0a878).toString(16).padStart(6,'0'));
+    const b=document.createElement('button');b.className='bagbtn';b.style.background=col;b.innerHTML=`${mv.name} <span style="opacity:.85;font-size:12px">${mv.type}·${mv.power}</span>`;
+    b.onclick=()=>{m.style.display='none';S.curMove=mv;resolveAttack(Math.random()<0.22);};
+    m.appendChild(b);
+  });
+  const back=document.createElement('button');back.className='bagbtn';back.style.background='#888';back.textContent='← Back';back.onclick=()=>{m.style.display='none';};m.appendChild(back);
+  m.style.display='flex';
+}
+function openBag(){
+  if(S.busy)return;
+  const m=document.getElementById('bagmenu');m.innerHTML='';
+  const items=[['poke','⚪ Poké Ball','#78c850'],['great','🔵 Great Ball','#3a6ad0'],['ultra','🟡 Ultra Ball','#e0b020']];
+  items.forEach(([k,label,col])=>{const b=document.createElement('button');b.className='bagbtn';b.style.background=col;b.textContent=label+' ×'+S.balls[k];b.onclick=()=>useBall(k);m.appendChild(b);});
+  const pot=document.createElement('button');pot.className='bagbtn';pot.style.background='#f85888';pot.textContent='💚 Potion ×'+S.potions;pot.onclick=usePotion;m.appendChild(pot);
+  const back=document.createElement('button');back.className='bagbtn';back.style.background='#888';back.textContent='← Back';back.onclick=()=>{m.style.display='none';};m.appendChild(back);
+  m.style.display='flex';
+}
+const BALLMULT={poke:1,great:1.5,ultra:2.2};
+function useBall(k){
+  if(S.legendBattle&&k!=='master'){setBText("Only a MASTER BALL can catch Nebulax! (Run and try again if it's not shiny.)");document.getElementById('bagmenu').style.display='none';return;}
+  if(S.gymBattle){setBText("You can't catch a Gym Leader's monster!");document.getElementById('bagmenu').style.display='none';return;}
+  if(S.balls[k]<=0){setBText('None left!');return;}
+  document.getElementById('bagmenu').style.display='none';
+  if(S.legendBattle&&k==='master'){S.balls.master--;updateHud();legendCaught();return;} // master ball catches the legend outright
+  S.balls[k]--;S.curBall=k;updateHud();resolveCatch(Math.random()<0.15);
+}
+function usePotion(){
+  if(S.potions<=0){setBText('No potions!');return;}
+  document.getElementById('bagmenu').style.display='none';
+  S.potions--;const heal=Math.floor(S.lead.maxHp*0.5);S.lead.hp=Math.min(S.lead.maxHp,S.lead.hp+heal);
+  updateBattleCards();updateHud();setBText(`${S.lead.name} recovered ${heal} HP!`);enableActs(false);setTimeout(enemyTurn,1100);
+}
+function battleRun(){if(S.busy)return;if(S.gymBattle){setBText("You can't flee a Gym battle!");return;}
+  if(S.legendBattle){setBText('You back away from Nebulax... (come back to hunt for a ✨shiny one!)');enableActs(false);setTimeout(endBattle,800);return;} // always escape the legend so you can re-roll for shiny
+  if(Math.random()<.75){setBText('Got away safely!');enableActs(false);setTimeout(endBattle,900);}else{setBText("Couldn't escape!");enableActs(false);setTimeout(enemyTurn,900);}}
+
+function resolveAttack(fast){
+  const p=S.lead,e=S.enemy,mv=S.curMove||p.moves[0];
+  const eff=getEff(mv.type,e.type);
+  if(eff===0){setBText(`${p.name} used ${mv.name}! ${effText(0)}`);showFlash('No effect…','#aaa');enableActs(false);setTimeout(enemyTurn,1200);return;}
+  const stab=mv.type===p.type?1.4:1;
+  let dmg=Math.max(1,Math.round(mv.power*eff*stab*(p.atk/20)*(0.85+Math.random()*0.3)*(fast?2:1)));
+  e.hp-=dmg;
+  sfx(fast?'crit':'hit');
+  let msg=`${p.name} used ${mv.name}! `;
+  if(fast){showFlash('⚡ CRITICAL! ⚡','#ffd700');msg+='⚡Critical! ';}
+  if(eff!==1)msg+=effText(eff)+' ';
+  setBText(msg+`(${dmg} dmg)`);
+  if(bEnemyMesh)bumpMesh(bEnemyMesh);
+  updateBattleCards();
+  if(e.hp<=0){enableActs(false);setTimeout(()=>{
+    if(S.legendBattle){legendCaught();return;}
+    if(S.gymBattle){const g=S.currentGym;if(!g.beaten){g.beaten=true;S.badges++;S.money+=800;}gainXp(45+g.lvl*3);updateHud();
+      setBText(`You defeated Gym Leader ${g.name}! You earned the ${g.badge}! +$800 🏅`);showFlash('🏅 '+g.badge+'!','#ffd700');
+      if(S.badges>=8&&!S.finaleReady){S.finaleReady=true;setTimeout(()=>showFlash('🌟 All 8 badges! A legendary stirs at the shrine!','#ffd700'),2600);}
+      setTimeout(endBattle,2400);}
+    else{S.wins++;const m=8+e.lvl*3;S.money+=m;gainXp(12+e.lvl*4);const cd=giveCandy();setBText(`Wild ${e.name} fainted! +${12+e.lvl*4} XP, +$${m}, +1 ${cd} Candy 🍬`);updateHud();setTimeout(endBattle,1500);}
+  },900);}
+  else{enableActs(false);setTimeout(enemyTurn,1200);}
+}
+function makeBallMesh(){
+  const g=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xe23b3b}));
+  const bot=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2),new THREE.MeshLambertMaterial({color:0xf5f5f5}));
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.09,18),new THREE.MeshLambertMaterial({color:0x111111}));
+  const btn=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.1,12),new THREE.MeshLambertMaterial({color:0xffffff}));btn.rotation.x=Math.PI/2;btn.position.z=0.42;
+  g.add(top,bot,band,btn);return g;
+}
+// ✨ burst of stars that jump outward and disappear (shiny encounter)
+function shinyBurst(x,y,z){
+  sfx('shiny');
+  const stars=[];
+  for(let i=0;i<16;i++){
+    const st=new THREE.Mesh(new THREE.OctahedronGeometry(0.17,0),new THREE.MeshBasicMaterial({color:0xffe680,transparent:true,opacity:1}));
+    st.position.set(x,y,z);
+    const ang=Math.random()*Math.PI*2, sp=2.4+Math.random()*3.2;
+    st._v={x:Math.cos(ang)*sp, y:3+Math.random()*3, z:Math.sin(ang)*sp};
+    battleScene.add(st);stars.push(st);
+  }
+  const t0=performance.now();
+  (function anim(){
+    const el=(performance.now()-t0)/1000;
+    stars.forEach(st=>{ if(!st.parent)return;
+      st.position.x+=st._v.x*0.03; st.position.y+=st._v.y*0.03; st.position.z+=st._v.z*0.03;
+      st._v.y-=0.28; st.rotation.x+=0.35; st.rotation.y+=0.35;
+      st.material.opacity=Math.max(0,1-el/0.85);
+    });
+    if(el<0.9)requestAnimationFrame(anim);
+    else stars.forEach(st=>{if(st.parent)battleScene.remove(st);});
+  })();
+}
+// throw the ball in an arc, then wobble 3 times, then report the result
+function throwBallAnim(success,cb){
+  const ball=makeBallMesh();battleScene.add(ball);
+  const start={x:-2.4,y:1.4,z:2.8}, target={x:2.4,y:0.45,z:-2.4}, arcMs=520;
+  const wobbles=success?3:(Math.floor(Math.random()*2)+1); // caught = 3 shakes; break-out after 1–2
+  function finish(){battleScene.remove(ball);cb();}
+  function wobble(n){
+    if(n>=wobbles){setTimeout(finish, success?260:120);return;}
+    const w0=performance.now();
+    (function wob(){const t=(performance.now()-w0)/420;ball.position.set(target.x,0.45,target.z);ball.rotation.z=Math.sin(t*Math.PI*2)*0.5;if(t<1)requestAnimationFrame(wob);else{ball.rotation.z=0;setTimeout(()=>wobble(n+1),150);}})();
+  }
+  const t0=performance.now();
+  (function arc(){const t=Math.min(1,(performance.now()-t0)/arcMs);
+    ball.position.set(start.x+(target.x-start.x)*t, start.y+(target.y-start.y)*t+Math.sin(t*Math.PI)*2.4, start.z+(target.z-start.z)*t);
+    ball.rotation.x+=0.32;
+    if(t<1)requestAnimationFrame(arc);
+    else{if(bEnemyMesh)bEnemyMesh.visible=false;wobble(0);}
+  })();
+}
+function resolveCatch(fast){
+  const e=S.enemy;const hpf=e.hp/e.maxHp;
+  let rate=(0.3+(1-hpf)*0.45)*(BALLMULT[S.curBall]||1)+(fast?0.15:0);rate=Math.max(0.08,Math.min(0.97,rate));
+  setBText(`You throw the ${S.curBall} ball...`);enableActs(false);
+  const success=Math.random()<rate;
+  throwBallAnim(success,()=>{
+    if(success){
+      const caught=mkMon(e.sp,e.lvl);caught.shiny=e.shiny;
+      const toBox=S.party.length>=6;if(toBox)S.box.push(caught);else S.party.push(caught);
+      S.caught++;if(e.shiny)S.shiniesFound++;
+      const cd=giveCandy();updateHud();
+      sfx('catch');showFlash(`🎉 Caught ${e.shiny?'✨SHINY ':''}${caught.name}!`,'#2ecc71');
+      setBText(`Gotcha! ${e.shiny?'✨SHINY ':''}${e.name} was caught!`+(toBox?' Party full — sent to PC Box.':'')+` Found a ${cd} Candy!`);
+      gainXp(8+e.lvl*2);
+      setTimeout(endBattle,1800);
+    }else{
+      if(bEnemyMesh)bEnemyMesh.visible=true;
+      setBText(`${e.name} broke free!`);setTimeout(enemyTurn,1200);
+    }
+  });
+}
+function enemyTurn(){
+  const e=S.enemy,p=S.lead;
+  const mv=(e.moves&&e.moves[randInt(0,e.moves.length-1)])||{name:'Tackle',type:'Normal',power:40};
+  const eff=getEff(mv.type,p.type);
+  if(eff===0){setBText(`Foe ${e.name} used ${mv.name}! ${effText(0)}`);setTimeout(()=>enableActs(true),1000);return;}
+  const stab=mv.type===e.type?1.4:1;
+  const dmg=Math.max(1,Math.round(mv.power*eff*stab*(e.atk/22)*(0.85+Math.random()*0.3)));
+  p.hp-=dmg;if(bPlayerMesh)bumpMesh(bPlayerMesh);
+  setBText(`Foe ${e.name} used ${mv.name}! ${eff!==1?effText(eff)+' ':''}(${dmg} dmg)`);
+  updateBattleCards();
+  if(p.hp<=0){p.hp=0;updateBattleCards();
+    const next=S.party.find(x=>x.hp>0&&x!==p);
+    if(next){S.lead=next;refreshLeadMesh();setTimeout(()=>{setBText(`${p.name} fainted! Go, ${next.name}!`);enableActs(true);},1300);}
+    else{setBText('All your monsters fainted! Healing up...');setTimeout(()=>{S.party.forEach(x=>x.hp=x.maxHp);endBattle();},2000);}
+  }else setTimeout(()=>enableActs(true),800);
+}
+function refreshLeadMesh(){if(bPlayerMesh)battleScene.remove(bPlayerMesh);bPlayerMesh=makeCreature(S.lead.sp,1,S.lead.shiny);bPlayerMesh.position.set(-2.4,0,2.8);bPlayerMesh.rotation.y=Math.PI;battleScene.add(bPlayerMesh);updateBattleCards();}
+function bumpMesh(m){m._bump=8;}
+function endBattle(){
+  document.getElementById('battle-ui').style.display='none';
+  S.enemy=null;S.gymBattle=false;S.legendBattle=false;S.currentGym=null;setMode('world');S.encStep=0;
+  camera.position.set(player.position.x,player.position.y+9,player.position.z+13);
+  camera.lookAt(player.position.x,player.position.y+2,player.position.z);
+}
+
+// ============================================================
+// MATH
+// ============================================================
+function showMath(){
+  const{q,answer,choices}=genQ();
+  document.getElementById('math').style.display='flex';
+  document.getElementById('mlabel').textContent=(S.mathAction==='quiz'?'🧠 Quiz! Answer correctly to win the prize!':(S.mathAction==='attack'?'Solve to attack!':'Solve to throw the ball!')+' (under 7s = bonus)');
+  document.getElementById('mq').textContent=q;
+  const cd=document.getElementById('mchoices');cd.innerHTML='';
+  choices.forEach(c=>{const b=document.createElement('button');b.className='mc';b.textContent=c;b.onclick=()=>answerMath(c,answer,b);cd.appendChild(b);});
+  S.mathStart=Date.now();
+  const te=document.getElementById('mtimer'),tb=document.getElementById('mbar');te.textContent='15.0';tb.style.width='100%';
+  clearInterval(S.mathTimer);
+  S.mathTimer=setInterval(()=>{const tl=Math.max(0,15-(Date.now()-S.mathStart)/1000);te.textContent=tl.toFixed(1);tb.style.width=(tl/15*100)+'%';te.style.color=tl<=4?'#e74c3c':'#ffd700';if(tl<=0){clearInterval(S.mathTimer);endMath(false,false);}},50);
+}
+function answerMath(chosen,correct,btn){
+  clearInterval(S.mathTimer);
+  const fast=(Date.now()-S.mathStart)/1000<=7, ok=chosen===correct;
+  document.querySelectorAll('.mc').forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add('ok');});
+  if(!ok)btn.classList.add('no');
+  setTimeout(()=>endMath(ok,fast),650);
+}
+function endMath(ok,fast){
+  document.getElementById('math').style.display='none';
+  if(S.mathAction==='quiz'){resolveQuiz(ok);return;}
+  if(ok){if(S.mathAction==='attack')resolveAttack(fast);else resolveCatch(fast);}
+  else{showFlash('❌ Missed!','#e74c3c');setBText('You fumbled the math — the move failed!');setTimeout(enemyTurn,1100);}
+}
+// Quiz Masters ask a (non-math) question — answer correctly to earn the prize
+const QUIZQS=[
+  {q:'Which type is strong against Water?', a:'Grass',      ch:['Grass','Fire','Rock']},
+  {q:'How many Gym Badges can you earn?',   a:'8',          ch:['8','5','12']},
+  {q:'What do you throw to catch one?',      a:'A Ball',     ch:['A Ball','A Rock','A Net']},
+  {q:'A ✨shiny monster is very…',         a:'Rare',       ch:['Rare','Common','Weak']},
+  {q:'Which type beats Grass?',              a:'Fire',       ch:['Fire','Water','Electric']},
+  {q:'What heals your whole team for free?', a:'The Center', ch:['The Center','The Shop','A Gym']},
+  {q:'Electric is strong against…',          a:'Water',      ch:['Water','Grass','Rock']},
+  {q:'Which of these is a Dragon-type?',     a:'Dracovar',   ch:['Dracovar','Blizzarok','Pebblit']},
+];
+function openQuiz(npc){
+  if(npc.done){S.quizNpc=npc;resolveQuiz(true);return;}
+  S.quizNpc=npc;S.mode='dialog';S.busy=true;
+  const qq=QUIZQS[(npc.qi||0)%QUIZQS.length]; // each Quiz Master has their OWN fixed question (no repeats)
+  const choices=qq.ch.slice().sort(()=>Math.random()-0.5);
+  let m=document.getElementById('quizmodal');
+  if(!m){m=document.createElement('div');m.id='quizmodal';m.style.cssText='position:fixed;inset:0;z-index:17;background:rgba(0,0,10,.82);display:flex;align-items:center;justify-content:center';document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:#161628;border:3px solid #2aa8c0;border-radius:16px;padding:26px;width:480px;max-width:92%;text-align:center;color:#fff">
+    <div style="font-size:48px">🧠</div>
+    <div style="font-size:14px;color:#2aa8c0;font-weight:800">${npc.name}</div>
+    <div style="font-size:13px;color:#9ab;margin:2px 0 12px">Answer correctly to win ${npc.rewardText}!</div>
+    <div style="font-size:19px;font-weight:800;margin-bottom:16px">${qq.q}</div>
+    <div id="quiz-btns" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
+  const b=m.querySelector('#quiz-btns');
+  choices.forEach(c=>{const btn=document.createElement('button');btn.className='btn';btn.style.background=c===qq.a?'#33384e':'#33384e';btn.textContent=c;btn.onclick=()=>{const m2=document.getElementById('quizmodal');if(m2)m2.style.display='none';resolveQuiz(c===qq.a);};b.appendChild(btn);});
+  m.style.display='flex';
+}
+function resolveQuiz(ok){
+  const npc=S.quizNpc;S.mode='world';S.busy=false;
+  if(ok){
+    npc.done=true;
+    if(npc.reward==='candyXL')S.candies.XL++;
+    else if(npc.reward==='candyXXL')S.candies.XXL++;
+    else if(npc.reward==='ultra3')S.balls.ultra+=3;
+    else if(npc.reward==='master')S.balls.master++;
+    else if(npc.reward==='money')S.money+=1500;
+    else if(npc.reward==='shinylegend'){
+      const mon=mkMon(spByName('Dracovar'),Math.max(22,S.lead.lvl+2));mon.shiny=true;
+      if(S.party.length<6)S.party.push(mon);else S.box.push(mon);S.shiniesFound++;
+    }
+    updateHud();showFlash(`🎉 Correct! You won ${npc.rewardText}!`,'#ffd700');
+  }else{showFlash("❌ Not quite — come back and try again!",'#e74c3c');}
+}
+// ---- SIDE QUESTS ----
+function openSideQuest(npc){
+  S.mode='dialog';S.busy=true;
+  let m=document.getElementById('sqmodal');
+  if(!m){m=document.createElement('div');m.id='sqmodal';m.style.cssText='position:fixed;inset:0;z-index:17;background:rgba(0,0,10,.82);display:flex;align-items:center;justify-content:center';document.body.appendChild(m);}
+  const done=npc.claimed, ready=npc.need&&npc.need();
+  m.innerHTML=`<div style="background:#161628;border:3px solid #2ecc71;border-radius:16px;padding:26px;width:480px;max-width:92%;text-align:center;color:#fff">
+    <div style="font-size:52px">🧑‍🌾</div>
+    <div style="font-size:14px;color:#2ecc71;font-weight:800">${npc.name}</div>
+    <div style="font-size:17px;margin:10px 0 6px">${done?'"Thank you again, hero!"':'"'+npc.ask+'"'}</div>
+    ${done?'':`<div style="color:#9ab;font-size:14px;margin-bottom:14px">Progress: ${npc.prog()}  ·  Reward: ${npc.rew}</div>`}
+    <div id="sq-btns" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
+  const b=m.querySelector('#sq-btns');
+  if(!done&&ready){const c=document.createElement('button');c.className='btn green';c.textContent='🎁 Claim '+npc.rew;c.onclick=()=>{npc.give();npc.claimed=true;updateHud();showFlash('Quest complete! '+npc.rew,'#2ecc71');closeSide();};b.appendChild(c);}
+  const ok=document.createElement('button');ok.className='btn red';ok.textContent=done?'OK':(ready?'Later':'OK');ok.onclick=closeSide;b.appendChild(ok);
+  m.style.display='flex';
+}
+function closeSide(){const m=document.getElementById('sqmodal');if(m)m.style.display='none';S.mode='world';S.busy=false;}
+window.closeSide=closeSide;
+function genQ(){
+  const t=randInt(0,4);let q,a;
+  if(t===0){const x=randInt(6,15),y=randInt(3,12);a=x*y;q=`${x} × ${y} = ?`;}
+  else if(t===1){const y=randInt(3,12),z=randInt(3,15);a=z;q=`${y*z} ÷ ${y} = ?`;}
+  else if(t===2){const x=randInt(20,120),y=randInt(10,x-1);a=x-y;q=`${x} − ${y} = ?`;}
+  else if(t===3){const x=randInt(2,9),y=randInt(2,6),z=randInt(1,10);a=x*y+z;q=`${x} × ${y} + ${z} = ?`;}
+  else{const b=randInt(2,10);a=b*b;q=`${b}² = ?`;}
+  const ch=[String(a)];let g=0;while(ch.length<4&&g++<40){const o=randInt(1,Math.max(4,Math.floor(a*0.3)));const w=a+(Math.random()<.5?o:-o);if(w>0&&!ch.includes(String(w)))ch.push(String(w));}
+  return{q,answer:String(a),choices:shuffle(ch)};
+}
+
+// ============================================================
+// XP / LEVELS / SIZES
+// ============================================================
+function gainXpTo(p,n){
+  p.xp+=n;let need=p.lvl*25;
+  while(p.xp>=need){p.xp-=need;p.lvl++;p.maxHp+=8;p.hp=p.maxHp;p.atk+=2;showFlash(`⬆️ ${p.name} grew to Lv.${p.lvl}!`,'#ffd700');need=p.lvl*25;}
+  if(p.sp.evo&&p.lvl>=p.sp.evoLvl){evolveMon(p);}
+  updateHud();
+}
+function gainXp(n){gainXpTo(S.lead,n);}
+function evolveMon(p){
+  const oldName=p.name, next=spByName(p.sp.evo);if(!next)return;
+  p.sp=next;p.name=next.name;p.type=next.type;p.maxHp+=20;p.hp=p.maxHp;p.atk+=6;p.moves=movesFor(next.type);
+  showFlash(`✨ ${oldName} evolved into ${p.name}! ✨`,'#7fd6ff');
+  if(S.mode==='battle'&&p===S.lead)refreshLeadMesh();
+}
+
+// ============================================================
+// PARTY UI
+// ============================================================
+function showParty(){
+  if(S.mode!=='party')S._prevMode=S.mode;   // FIX: keep the true previous mode so movement resumes
+  S.mode='party';
+  if(!S.candyTarget||!S.party.includes(S.candyTarget))S.candyTarget=S.lead;
+  renderPartyMenu();
+  document.getElementById('party').style.display='flex';
+}
+function renderPartyMenu(){
+  const cb=document.getElementById('candybar');
+  cb.innerHTML=`<span style="color:#7fd6ff">🍬 Give XP Candy to <b>${S.candyTarget?S.candyTarget.name:'—'}</b> — click a monster below to choose who:</span> `;
+  CANDY.forEach(([n,xp])=>{const b=document.createElement('button');b.className='candybtn';b.style.borderColor=CANDYCOL[n];b.disabled=S.candies[n]<=0;
+    b.innerHTML=`${n} <span style="opacity:.7">×${S.candies[n]}</span> <span style="opacity:.6;font-size:11px">+${xp}xp</span>`;b.onclick=()=>useCandy(n);cb.appendChild(b);});
+  const l=document.getElementById('plist');l.innerHTML='';
+  S.party.forEach((m,i)=>{
+    const c=document.createElement('div');c.className='pcell'+(m===S.candyTarget?' selected':'');
+    c.innerHTML=`<div class="picon"></div><div class="pn">${m.name}</div><div class="pi">Lv.${m.lvl} · ${m.type}</div><div class="pi">HP ${Math.ceil(m.hp)}/${m.maxHp}</div>`+(m===S.lead?'<div class="pi" style="color:#ffd700">★ Lead</div>':'')+(m===S.candyTarget?'<div class="pi" style="color:#7fd6ff">🍬 Candy target</div>':'');
+    const cv=document.createElement('canvas');cv.width=90;cv.height=90;drawMonIcon(cv,m);
+    c.querySelector('.picon').appendChild(cv);
+    c.onclick=()=>{S.candyTarget=m;renderPartyMenu();};   // click card to pick candy target
+    if(m!==S.lead){const bt=document.createElement('button');bt.className='btn small';bt.style.marginTop='6px';bt.textContent='Set Lead';bt.onclick=(e)=>{e.stopPropagation();S.lead=m;renderPartyMenu();updateHud();};c.appendChild(bt);}
+    l.appendChild(c);
+  });
+}
+function closeParty(){document.getElementById('party').style.display='none';S.mode=S._prevMode||'world';S._prevMode='world';}
+function boxCell(m,onclick){const c=document.createElement('div');c.className='boxcell';c.innerHTML=`<div class="bicon"></div><div class="bn">${m.name}</div><div class="bi">Lv.${m.lvl} · ${m.type}</div>`;const cv=document.createElement('canvas');cv.width=64;cv.height=64;drawMonIcon(cv,m);c.querySelector('.bicon').appendChild(cv);c.onclick=onclick;return c;}
+function openBox(){
+  S._prevMode=S.mode;S.mode='box';
+  renderBox();document.getElementById('box').style.display='flex';
+}
+function renderBox(){
+  const pl=document.getElementById('box-party');pl.innerHTML='';
+  S.party.forEach((m,i)=>pl.appendChild(boxCell(m,()=>{if(S.party.length<=1){showFlash('Keep at least one monster!','#e74c3c');return;}if(m===S.lead)S.lead=S.party.find(x=>x!==m);S.box.push(m);S.party.splice(i,1);renderBox();updateHud();})));
+  const bl=document.getElementById('box-list');bl.innerHTML='';
+  if(!S.box.length)bl.innerHTML='<div style="grid-column:1/-1;color:#889;text-align:center;padding:16px">Box is empty.</div>';
+  S.box.forEach((m,i)=>bl.appendChild(boxCell(m,()=>{if(S.party.length>=6){showFlash('Party is full (6)!','#e74c3c');return;}S.party.push(m);S.box.splice(i,1);renderBox();updateHud();})));
+}
+function closeBox(){document.getElementById('box').style.display='none';S.mode=S._prevMode||'world';}
+window.openBox=openBox;window.closeBox=closeBox;
+// tiny 2D icon of a creature for the party menu
+function drawMonIcon(cv,m){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H*0.55,R=W*0.3;
+  const tint=(hex)=>{const r=(hex>>16&255),gg=(hex>>8&255),b=(hex&255);const mix=(a,t)=>Math.round(a+(255-a)*0.45*t);return '#'+((mix(r,1)<<16)|(mix(gg,0.8)<<8)|mix(b,0)).toString(16).padStart(6,'0');};
+  const c1=m.shiny?tint(m.sp.c1):'#'+m.sp.c1.toString(16).padStart(6,'0'), c2=m.shiny?'#fff2c0':'#'+m.sp.c2.toString(16).padStart(6,'0');
+  g.fillStyle=m.shiny?'#2a2410':'#12121e';g.fillRect(0,0,W,H);
+  if(m.shiny){g.fillStyle='#ffe680';const sp=[[W*0.18,H*0.2],[W*0.82,H*0.24],[W*0.2,H*0.78],[W*0.8,H*0.72]];sp.forEach(([sx,sy])=>{g.beginPath();for(let k=0;k<8;k++){const a=k/8*Math.PI*2,rr=k%2?3:8;g.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr);}g.closePath();g.fill();});}
+  // ears
+  g.fillStyle=c1;g.beginPath();g.moveTo(cx-R*0.7,cy-R*0.7);g.lineTo(cx-R*0.5,cy-R*1.5);g.lineTo(cx-R*0.1,cy-R*0.75);g.fill();
+  g.beginPath();g.moveTo(cx+R*0.7,cy-R*0.7);g.lineTo(cx+R*0.5,cy-R*1.5);g.lineTo(cx+R*0.1,cy-R*0.75);g.fill();
+  // body
+  g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  g.strokeStyle='#00000033';g.lineWidth=2;g.stroke();
+  // belly
+  g.fillStyle=c2;g.beginPath();g.ellipse(cx,cy+R*0.35,R*0.5,R*0.4,0,0,7);g.fill();
+  // eyes
+  g.fillStyle='#fff';g.beginPath();g.arc(cx-R*0.35,cy-R*0.15,R*0.22,0,7);g.fill();g.beginPath();g.arc(cx+R*0.35,cy-R*0.15,R*0.22,0,7);g.fill();
+  g.fillStyle='#1a1a1a';g.beginPath();g.arc(cx-R*0.32,cy-R*0.1,R*0.11,0,7);g.fill();g.beginPath();g.arc(cx+R*0.38,cy-R*0.1,R*0.11,0,7);g.fill();
+}
+
+// ============================================================
+// HUD / HELPERS
+// ============================================================
+function updateHud(){
+  document.getElementById('c-party').textContent='🎒 '+S.party.length;
+  document.getElementById('c-poke').textContent='⚪ '+S.balls.poke;
+  document.getElementById('c-great').textContent='🔵 '+S.balls.great;
+  document.getElementById('c-ultra').textContent='🟡 '+S.balls.ultra;
+  document.getElementById('c-pot').textContent='💚 '+S.potions;
+  document.getElementById('c-money').textContent='💰 '+S.money;
+  document.getElementById('c-badge').textContent='🏅 '+S.badges+'/8'+(S.gameWon?' 🏆':'');
+  const cn=Object.values(S.candies).reduce((a,b)=>a+b,0);document.getElementById('c-size').textContent='🍬 '+cn;
+  if(S.lead){document.getElementById('c-lvl').textContent=S.lead.lvl;document.getElementById('c-lead').textContent=S.lead.name;
+    document.getElementById('xpbar').style.width=Math.min(100,(S.lead.xp/(S.lead.lvl*25))*100)+'%';}
+}
+function showFlash(t,col){const el=document.getElementById('flash');el.textContent=t;el.style.color=col||'#ffd700';el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',1500);}
+function setMode(m){S.mode=m;}
+function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ============================================================
+// START + LOOP
+// ============================================================
+const STARTER_CHOICES=[SPECIES[0],SPECIES[1],SPECIES[2]]; // Fire / Water / Grass
+window.goCustomize=function(){
+  document.getElementById('title').style.display='none';
+  const build=(id,arr,key)=>{const w=document.getElementById(id);w.innerHTML='';arr.forEach(c=>{const b=document.createElement('div');b.className='swb'+(custom[key]===c?' sel':'');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{custom[key]=c;[...w.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};w.appendChild(b);});};
+  build('sw-shirt',OUTFITS,'shirt');build('sw-cap',CAPS,'cap');build('sw-skin',SKINS,'skin');
+  document.getElementById('customize').classList.remove('hidden');
+};
+window.goStarter=function(){
+  const nm=document.getElementById('cust-name');if(nm&&nm.value.trim())custom.name=nm.value.trim().slice(0,12);
+  document.getElementById('customize').classList.add('hidden');
+  document.getElementById('title').style.display='none';
+  rebuildPlayer();
+  const wrap=document.getElementById('starter-cards');wrap.innerHTML='';
+  // each starter has its own shiny chance — pick a sparkly one to start shiny!
+  S._starterShiny=STARTER_CHOICES.map(()=>Math.random()<0.18);
+  STARTER_CHOICES.forEach((sp,i)=>{
+    const card=document.createElement('div');card.className='scard';const shy=S._starterShiny[i];
+    if(shy)card.style.cssText='border-color:#ffd700;box-shadow:0 0 22px #ffd70088';
+    card.innerHTML=`<div class="sicon"></div><div class="sn">${shy?'✨ ':''}${sp.name}</div><span class="stp" style="background:#${TYPES[sp.type].toString(16).padStart(6,'0')}">${sp.type}</span>${shy?'<div style="color:#ffd700;font-size:12px;font-weight:800;margin-top:4px">SHINY!</div>':''}`;
+    const cv=document.createElement('canvas');cv.width=120;cv.height=120;drawMonIcon(cv,{sp,sizeIdx:3,shiny:shy});
+    card.querySelector('.sicon').appendChild(cv);
+    card.onclick=()=>chooseStarter(i);
+    wrap.appendChild(card);
+  });
+  document.getElementById('starter').classList.remove('hidden');
+};
+window.chooseStarter=function(i){
+  document.getElementById('starter').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('hint').classList.remove('hidden');
+  const sp=STARTER_CHOICES[i];
+  const starter=mkMon(sp,5);
+  starter.shiny=!!(S._starterShiny&&S._starterShiny[i]); // shiny starters are back!
+  S.party=[starter];S.lead=starter;
+  document.getElementById('c-name').textContent='🧢 '+custom.name;
+  updateHud();
+  // START INSIDE YOUR ROOM (2nd floor) — go downstairs & out the door to reach the world
+  enterInterior('home2F',{x:0,z:-9});
+  if(starter.shiny)showFlash(`✨ WOW — your ${sp.name} is SHINY! Lucky! There's a Cubbin in your room — press E!`,'#ffd700');
+  else showFlash(`${sp.name} is your partner! There's a Cubbin in your room — press E!`,'#7fd6ff');
+  setTimeout(()=>document.getElementById('hint').classList.add('hidden'),8000);
+};
+// expose the battle UI onclick handlers
+window.openMoves=openMoves;window.openBag=openBag;window.showParty=showParty;window.closeParty=closeParty;window.battleRun=battleRun;window.useBall=useBall;window.usePotion=usePotion;
+window.startBattle=startBattle;window.S=S;window.gyms=gyms;window.openQuiz=openQuiz;window.quizNpcs=quizNpcs;window.showLegendIntro=showLegendIntro;window.sideNpcs=sideNpcs;window.openSideQuest=openSideQuest;
+
+// ============================================================
+// BACKGROUND MUSIC (procedural — no files needed)
+// ============================================================
+let audioCtx=null, musicTimer=null, _mi=0;
+// Volumes are 0–10 (set in ⚙️ Settings). BGM starts at 0 (silent) so nothing auto-plays; SFX default 6.
+let bgmVol=0, sfxVol=6;
+try{const b=localStorage.getItem('aethermon_bgm');if(b!==null)bgmVol=+b; const s=localStorage.getItem('aethermon_sfx');if(s!==null)sfxVol=+s;}catch(e){}
+// A cooler 64-step tune: catchy lead + walking bassline, minor/adventurous feel, 4 phrases so it doesn't feel repetitive
+const MELODY=[659,0,784,880, 988,880,784,659, 587,0,659,784, 659,587,0,0,
+              880,0,988,1047, 1175,1047,988,880, 784,0,880,988, 784,659,0,0,
+              523,0,659,784, 880,784,659,523, 587,659,784,880, 988,0,880,0,
+              784,880,988,1047, 988,880,784,659, 587,659,784,587, 523,0,0,0];
+const BASS  =[165,0,165,0, 196,0,196,0, 147,0,147,0, 165,0,165,0,
+              220,0,220,0, 175,0,175,0, 196,0,196,0, 165,0,165,0,
+              131,0,131,0, 165,0,165,0, 147,0,147,0, 196,0,196,0,
+              175,0,175,0, 220,0,220,0, 147,0,147,0, 131,0,131,131];
+function ensureAudio(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}
+function playNote(f,type,vol,dur){if(!f||!audioCtx||vol<=0)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);const t=audioCtx.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.start(t);o.stop(t+dur+0.02);}
+// sound effect helper (respects the SFX 0–10 slider)
+function sfx(kind){ if(sfxVol<=0)return; ensureAudio(); const v=sfxVol/10*0.16;
+  if(kind==='hit'){playNote(180,'square',v,0.12);}
+  else if(kind==='crit'){playNote(320,'square',v,0.09);setTimeout(()=>playNote(480,'square',v,0.12),70);}
+  else if(kind==='catch'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playNote(f,'triangle',v,0.16),i*90));}
+  else if(kind==='shiny'){[988,1319,1568].forEach((f,i)=>setTimeout(()=>playNote(f,'sine',v,0.22),i*80));}
+  else if(kind==='blip'){playNote(660,'square',v*0.8,0.06);}
+}
+function startMusic(){ensureAudio();if(bgmVol<=0||musicTimer||!audioCtx)return;musicTimer=setInterval(()=>{if(bgmVol<=0)return;const lv=bgmVol/10*0.09;playNote(MELODY[_mi%MELODY.length],'triangle',lv,0.32);if(_mi%2===0)playNote(BASS[_mi%BASS.length],'sine',lv*0.85,0.46);_mi++;},250);}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function setBgmVol(v){bgmVol=Math.max(0,Math.min(10,v));try{localStorage.setItem('aethermon_bgm',bgmVol);}catch(e){}if(bgmVol>0){ensureAudio();startMusic();}else stopMusic();}
+function setSfxVol(v){sfxVol=Math.max(0,Math.min(10,v));try{localStorage.setItem('aethermon_sfx',sfxVol);}catch(e){}if(sfxVol>0)sfx('blip');}
+// resume the audio engine on first interaction (browsers block autoplay); start BGM if it's turned up
+addEventListener('keydown',()=>{ensureAudio();if(bgmVol>0)startMusic();},{once:true});
+addEventListener('pointerdown',()=>{ensureAudio();if(bgmVol>0)startMusic();},{once:true});
+
+// ============================================================
+// SAVE / LOAD  (Cmd+R resumes your last save)
+// ============================================================
+const SAVE_KEY='aethermon_save';
+function serMon(m){return {sp:m.sp.name,lvl:m.lvl,xp:m.xp||0,hp:m.hp,shiny:!!m.shiny};}
+function deMon(o){const m=mkMon(spByName(o.sp),o.lvl);m.xp=o.xp||0;m.hp=Math.max(1,Math.min(o.hp==null?m.maxHp:o.hp,m.maxHp));m.shiny=!!o.shiny;return m;}
+function snapshot(){return {
+  v:1, name:custom.name, look:{shirt:custom.shirt,cap:custom.cap,skin:custom.skin},
+  party:S.party.map(serMon), box:S.box.map(serMon), leadIdx:Math.max(0,S.party.indexOf(S.lead)),
+  balls:{...S.balls}, potions:S.potions, money:S.money, badges:S.badges, candies:{...S.candies},
+  shinyCharm:S.shinyCharm, caught:S.caught, wins:S.wins, shiniesFound:S.shiniesFound,
+  finaleReady:S.finaleReady, gameWon:S.gameWon, eeveeTaken:S.eeveeTaken,
+  gyms:gyms.map(g=>!!g.beaten), quiz:quizNpcs.map(q=>!!q.done), side:sideNpcs.map(s=>!!s.claimed),
+  pos: player?{x:player.position.x,z:player.position.z}:null
+};}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}}
+function hasSave(){try{return !!localStorage.getItem(SAVE_KEY);}catch(e){return false;}}
+function loadGame(){
+  let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
+  if(!d){return;}
+  if(d.look){custom.shirt=d.look.shirt;custom.cap=d.look.cap;custom.skin=d.look.skin;}
+  if(d.name)custom.name=d.name;
+  S.party=(d.party||[]).map(deMon); if(!S.party.length)S.party=[mkMon(SPECIES[0],5)];
+  S.box=(d.box||[]).map(deMon);
+  S.lead=S.party[d.leadIdx]||S.party[0];
+  Object.assign(S.balls,d.balls||{}); S.potions=d.potions??5; S.money=d.money??500; S.badges=d.badges||0;
+  Object.assign(S.candies,d.candies||{});
+  S.shinyCharm=!!d.shinyCharm; S.caught=d.caught||0; S.wins=d.wins||0; S.shiniesFound=d.shiniesFound||0;
+  S.finaleReady=!!d.finaleReady; S.gameWon=!!d.gameWon; S.eeveeTaken=!!d.eeveeTaken;
+  (d.gyms||[]).forEach((v,i)=>{if(gyms[i])gyms[i].beaten=v;});
+  (d.quiz||[]).forEach((v,i)=>{if(quizNpcs[i])quizNpcs[i].done=v;});
+  (d.side||[]).forEach((v,i)=>{if(sideNpcs[i])sideNpcs[i].claimed=v;});
+  rebuildPlayer();
+  if(d.pos&&player)player.position.set(d.pos.x,0,d.pos.z);
+  // show the world
+  document.getElementById('title').style.display='none';
+  document.getElementById('customize').classList.add('hidden');
+  document.getElementById('starter').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('c-name').textContent='🧢 '+custom.name;
+  setMode('world'); S.busy=false; updateHud();
+  showFlash('▶ Welcome back, '+custom.name+'!','#7fd6ff');
+}
+function newGameStart(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}goCustomize();}
+window.loadGame=loadGame; window.newGameStart=newGameStart;
+// autosave: periodically + when the tab/refresh happens (so Cmd+R resumes)
+setInterval(()=>{if(S.party.length&&S.mode!=='title')saveGame();},6000);
+addEventListener('beforeunload',()=>{if(S.party.length)saveGame();});
+
+// ============================================================
+// SETTINGS MENU
+// ============================================================
+let review={stars:0,comment:''};
+try{const r=JSON.parse(localStorage.getItem('aethermon_review'));if(r)review=r;}catch(e){}
+function openSettings(){
+  S._satPrev=S.busy; S.busy=true;
+  let m=document.getElementById('setmodal');
+  if(!m){m=document.createElement('div');m.id='setmodal';m.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,10,.85);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(m);}
+  const starRow=[1,2,3,4,5].map(n=>`<span class="rstar" data-n="${n}" style="cursor:pointer;font-size:30px;color:${n<=review.stars?'#ffd700':'#556'}">★</span>`).join('');
+  m.innerHTML=`<div style="background:#161628;border:3px solid #ffd700;border-radius:16px;padding:22px;width:400px;max-width:96%;max-height:92vh;overflow:auto;color:#fff;display:flex;flex-direction:column;gap:12px">
+    <h2 style="color:#ffd700;text-align:center">⚙️ Settings</h2>
+    <div><label style="font-size:14px;font-weight:800">🎵 Music (BGM): <span id="bgm-val">${bgmVol}</span>/10</label>
+      <input id="bgm-slider" type="range" min="0" max="10" value="${bgmVol}" style="width:100%"></div>
+    <div><label style="font-size:14px;font-weight:800">🔊 Sound Effects: <span id="sfx-val">${sfxVol}</span>/10</label>
+      <input id="sfx-slider" type="range" min="0" max="10" value="${sfxVol}" style="width:100%"></div>
+    <div style="border-top:1px solid #333;padding-top:10px">
+      <div style="font-size:14px;font-weight:800;margin-bottom:4px">⭐ Rate this game</div>
+      <div id="rstars" style="text-align:center">${starRow}</div>
+      <textarea id="rcomment" maxlength="300" placeholder="Leave a comment (50 words max)…" style="width:100%;margin-top:8px;border-radius:8px;border:2px solid #445;background:#0e0e1c;color:#fff;padding:8px;font-family:inherit;resize:vertical;min-height:56px">${review.comment||''}</textarea>
+      <div id="wordcount" style="font-size:11px;color:#9ab;text-align:right">0/50 words</div>
+    </div>
+    <button class="btn green" id="save-btn" style="width:100%">💾 Save Game</button>
+    <button class="btn" id="about-btn" style="width:100%">ℹ️ About</button>
+    <button class="btn" id="title-btn" style="width:100%">🏠 Title Screen</button>
+    <button class="btn red" id="newgame-btn" style="width:100%">🗑️ New Game (erase)</button>
+    <button class="btn" id="closeset-btn" style="width:100%">Close</button></div>`;
+  const bgmS=m.querySelector('#bgm-slider'),sfxS=m.querySelector('#sfx-slider');
+  bgmS.oninput=()=>{m.querySelector('#bgm-val').textContent=bgmS.value;setBgmVol(+bgmS.value);};
+  sfxS.oninput=()=>{m.querySelector('#sfx-val').textContent=sfxS.value;setSfxVol(+sfxS.value);};
+  m.querySelectorAll('.rstar').forEach(s=>s.onclick=()=>{review.stars=+s.dataset.n;m.querySelectorAll('.rstar').forEach(x=>x.style.color=(+x.dataset.n<=review.stars)?'#ffd700':'#556');saveReview();});
+  const rc=m.querySelector('#rcomment'),wc=m.querySelector('#wordcount');
+  const countWords=t=>t.trim()?t.trim().split(/\s+/).length:0;
+  const upd=()=>{let w=countWords(rc.value);if(w>50){rc.value=rc.value.trim().split(/\s+/).slice(0,50).join(' ');w=50;}wc.textContent=w+'/50 words';};
+  upd();rc.oninput=()=>{upd();review.comment=rc.value;saveReview();};
+  m.querySelector('#save-btn').onclick=()=>{saveGame();showFlash('💾 Game saved!','#2ecc71');};
+  m.querySelector('#about-btn').onclick=openAbout;
+  m.querySelector('#title-btn').onclick=()=>{saveGame();closeSettings();gotoTitle();};
+  m.querySelector('#newgame-btn').onclick=()=>{if(confirm('Erase your save and start over?')){try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();}};
+  m.querySelector('#closeset-btn').onclick=closeSettings;
+  m.style.display='flex';
+}
+function saveReview(){try{localStorage.setItem('aethermon_review',JSON.stringify(review));}catch(e){}}
+function gotoTitle(){const m=document.getElementById('setmodal');if(m)m.style.display='none';
+  document.getElementById('hud').classList.add('hidden');
+  ['battle-ui','math'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  const cb=document.getElementById('continue-btn');if(cb&&hasSave())cb.style.display='inline-block';
+  document.getElementById('title').style.display='flex';S.mode='title';S.busy=false;
+}
+function openAbout(){
+  let a=document.getElementById('aboutmodal');
+  if(!a){a=document.createElement('div');a.id='aboutmodal';a.style.cssText='position:fixed;inset:0;z-index:22;background:rgba(0,0,10,.9);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(a);}
+  a.innerHTML=`<div style="background:#161628;border:3px solid #7fd6ff;border-radius:16px;padding:24px;width:440px;max-width:96%;max-height:90vh;overflow:auto;color:#fff">
+    <h2 style="color:#7fd6ff;text-align:center;margin-bottom:10px">ℹ️ About Kryzora Realms</h2>
+    <div id="about-body" style="font-size:15px;line-height:1.6;color:#dde">
+      <p><b>Kryzora Realms</b> is a 3D monster-catching adventure set in the Vandara Region. Explore a wide open island, walk through tall grass to find wild monsters, battle them, and catch them with Poké Balls. Train your team with XP Candies, beat all 8 Gym Leaders to earn their badges, hunt for rare ✨shiny creatures, and face the legendary <b>Nebulax</b> to become Champion.</p>
+      <p style="margin-top:10px"><b>How to play:</b> WASD / Arrows to move · <b>E</b> to interact · <b>⌘S</b> for Settings · drag the mouse to look around · scroll to zoom.</p>
+      <p style="margin-top:10px;color:#ffd700"><b>Created by Ali.</b> · Version 1.0</p>
+    </div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="document.getElementById('aboutmodal').style.display='none'">Close</button></div>`;
+  a.style.display='flex';
+}
+function closeSettings(){const m=document.getElementById('setmodal');if(m)m.style.display='none';S.busy=S._satPrev||false;}
+window.openAbout=openAbout;window.gotoTitle=gotoTitle;
+window.openSettings=openSettings;window.closeSettings=closeSettings;
+// on boot: if a save exists, show CONTINUE (and auto-resume so Cmd+R returns you to your game)
+if(hasSave()){const cb=document.getElementById('continue-btn');if(cb)cb.style.display='inline-block';} // show CONTINUE on the title (no auto-load)
+// Cmd+S / Ctrl+S opens Settings (and blocks the browser's Save-page dialog)
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();openSettings();}},{capture:true});
+
+// ============================================================
+// INTERIORS — spawn in your room & walk inside houses
+// ============================================================
+function roomBox(x,y,z,w,h,d,col,solid){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);interiorScene.add(m);if(solid!==false)S.room.solids.push({x,z,r:Math.max(w,d)/2+0.3});return m;}
+function buildRoom(id){
+  while(interiorScene.children.length>2)interiorScene.remove(interiorScene.children[2]);
+  const RW=id==='house'?15:16, RH=id==='house'?15:16;
+  S.room={id,w:RW,h:RH,solids:[],exit:null,stairs:null,eevee:null,eeveePos:null,person:null,spawn:{x:0,z:RH/2-3}};
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(RW,RH),new THREE.MeshLambertMaterial({color:0xb98a5a}));floor.rotation.x=-Math.PI/2;interiorScene.add(floor);
+  const rug=new THREE.Mesh(new THREE.PlaneGeometry(RW*0.5,RH*0.5),new THREE.MeshLambertMaterial({color:0x7a4a6a}));rug.rotation.x=-Math.PI/2;rug.position.y=0.01;interiorScene.add(rug);
+  const wm=new THREE.MeshLambertMaterial({color:0xe6d8c0});
+  const wall=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,4,d),wm);m.position.set(x,2,z);interiorScene.add(m);};
+  wall(0,-RH/2,RW,0.4);wall(0,RH/2,RW,0.4);wall(-RW/2,0,0.4,RH);wall(RW/2,0,0.4,RH);
+  const stairsMesh=(sx,sz,dir)=>{const st=new THREE.Group();for(let s=0;s<4;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(3,0.5,0.9),new THREE.MeshLambertMaterial({color:s%2?0x9a9aa8:0x7a7a88}));step.position.set(0,0.25+s*0.5,dir*s*0.9);st.add(step);}st.position.set(sx,0,sz);interiorScene.add(st);};
+  const exitMat=(mz)=>{const mat=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.8),new THREE.MeshLambertMaterial({color:0x6b3f1f}));mat.rotation.x=-Math.PI/2;mat.position.set(0,0.02,mz);interiorScene.add(mat);};
+  if(id==='home2F'){
+    roomBox(-RW/2+2.4,0.5,-RH/2+2.6,3,1,4.5,0xcf4f5a);              // bed
+    roomBox(-RW/2+2.4,1.35,-RH/2+2.6,3,0.4,4.5,0xffffff,false);     // pillow/sheet
+    roomBox(RW/2-2.2,0.9,-RH/2+2,3,1.8,1.4,0x8a5a2a);              // desk
+    roomBox(RW/2-2.2,2.1,-RH/2+2,1.5,1,0.3,0x2a2a3a,false);        // monitor
+    stairsMesh(RW/2-2.5,RH/2-3,1);S.room.stairs={x:RW/2-2.5,z:RH/2-1.5,to:'home1F'};
+    if(!S.eeveeTaken){const ev=makeCreature(SPECIES[byName['Cubbin']],0.85,S.eeveeShiny);ev.position.set(-2,0,-1);interiorScene.add(ev);S.room.eevee=ev;S.room.eeveePos={x:-2,z:-1};}
+    S.room.spawn={x:0,z:RH/2-4};
+  }else if(id==='home1F'){
+    roomBox(-2,0.8,-RH/2+3,4,1.4,2,0x9a6a3a);                      // table
+    roomBox(RW/2-2.5,1,-RH/2+3,1.4,2,1.4,0x5a8fd0);               // fridge/box
+    stairsMesh(RW/2-2.5,-RH/2+2,1);S.room.stairs={x:RW/2-2.5,z:-RH/2+3.5,to:'home2F'};
+    exitMat(RH/2-1.2);S.room.exit={x:0,z:RH/2-1.2};
+    S.room.spawn={x:RW/2-2.5,z:-RH/2+5.5};
+  }else{ // generic house with a resident
+    roomBox(-RW/2+2.6,0.8,-RH/2+3,3.5,1.4,2,0x9a6a3a);            // table
+    roomBox(RW/2-2.2,0.5,-RH/2+2.6,3,1,4.5,0x5a8fd0);            // bed
+    const npc=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.4,0.5),new THREE.MeshLambertMaterial({color:0x6a9a4a}));b.position.y=0.9;npc.add(b);const hh=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6),new THREE.MeshLambertMaterial({color:0xf0c89a}));hh.position.y=1.9;npc.add(hh);npc.position.set(-2,0,-2);interiorScene.add(npc);S.room.solids.push({x:-2,z:-2,r:1});S.room.person={x:-2,z:-2};
+    exitMat(RH/2-1.2);S.room.exit={x:0,z:RH/2-1.2};
+    S.room.spawn={x:0,z:RH/2-4};
+  }
+}
+function enterInterior(id,returnPos){
+  if(returnPos)S.interiorReturn=returnPos;
+  buildRoom(id);S.interiorRoom=id;
+  if(player.parent)player.parent.remove(player);interiorScene.add(player);
+  player.position.set(S.room.spawn.x,0,S.room.spawn.z);player.rotation.y=0;
+  S.mode='interior';S.roomCD=0.4;S.busy=false;
+}
+function exitInterior(){
+  if(player.parent)player.parent.remove(player);worldScene.add(player);
+  const rp=S.interiorReturn||{x:0,z:-9};player.position.set(rp.x,0,rp.z);player.rotation.y=0;
+  S.interiorRoom=null;S.mode='world';S.roomCD=0.4;document.getElementById('prompt').style.display='none';
+}
+function updateInterior(dt){
+  const R=S.room;if(!R)return;if(S.roomCD>0)S.roomCD-=dt;
+  let dx=0,dz=0;
+  if(S.keys['w']||S.keys['arrowup']||GPM.up)dz-=1;if(S.keys['s']||S.keys['arrowdown']||GPM.down)dz+=1;
+  if(S.keys['a']||S.keys['arrowleft']||GPM.left)dx-=1;if(S.keys['d']||S.keys['arrowright']||GPM.right)dx+=1;
+  if(dx||dz){
+    const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
+    let mx=fx*(-dz)+rx*dx,mz=fz*(-dz)+rz*dx;const len=Math.hypot(mx,mz)||1;mx/=len;mz/=len;
+    const spd=6*dt;let nx=player.position.x+mx*spd,nz=player.position.z+mz*spd;
+    nx=Math.max(-R.w/2+0.8,Math.min(R.w/2-0.8,nx));nz=Math.max(-R.h/2+0.8,Math.min(R.h/2-0.8,nz));
+    let blocked=false;for(const s of R.solids){if(Math.hypot(nx-s.x,nz-s.z)<s.r+0.5){blocked=true;break;}}
+    if(!blocked){player.position.x=nx;player.position.z=nz;}
+    player.rotation.y=Math.atan2(mx,mz);
+    walkPhase+=dt*11;const s=Math.sin(walkPhase);player._legs[0].rotation.x=s*0.55;player._legs[1].rotation.x=-s*0.55;player._arms[0].rotation.x=-s*0.5;player._arms[1].rotation.x=s*0.5;
+  }else{player._legs[0].rotation.x=0;player._legs[1].rotation.x=0;player._arms[0].rotation.x=0;player._arms[1].rotation.x=0;}
+  if(S.roomCD<=0){
+    if(R.exit&&Math.hypot(player.position.x-R.exit.x,player.position.z-R.exit.z)<1.5){exitInterior();return;}
+    if(R.stairs&&Math.hypot(player.position.x-R.stairs.x,player.position.z-R.stairs.z)<1.7){enterInterior(R.stairs.to);return;}
+  }
+  const pr=document.getElementById('prompt');
+  if(R.eevee&&!S.eeveeTaken&&Math.hypot(player.position.x-R.eeveePos.x,player.position.z-R.eeveePos.z)<2.4){pr.style.display='block';pr.innerHTML='🐾 Press <b>E</b> — talk to the Cubbin!';}
+  else if(R.person&&Math.hypot(player.position.x-R.person.x,player.position.z-R.person.z)<2.4){pr.style.display='block';pr.innerHTML='🧑 Press <b>E</b> to talk';}
+  else if(R.stairs){pr.style.display='block';pr.innerHTML='🪜 Walk onto the stairs to change floors';}
+  else if(R.exit){pr.style.display='block';pr.innerHTML='🚪 Walk onto the mat to leave';}
+  else pr.style.display='none';
+  if(R.eevee)R.eevee.position.y=Math.abs(Math.sin(battleAnimT*2))*0.1;
+  const cx=player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*10,cz=player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*10,cy=player.position.y+Math.sin(camPitch)*10+1.5;
+  camera.position.lerp(new THREE.Vector3(cx,cy,cz),0.2);camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
+}
+function interiorInteract(){
+  const R=S.room;if(!R)return;
+  if(R.eevee&&!S.eeveeTaken&&Math.hypot(player.position.x-R.eeveePos.x,player.position.z-R.eeveePos.z)<2.6)eeveeDialog();
+  else if(R.person&&Math.hypot(player.position.x-R.person.x,player.position.z-R.person.z)<2.6)showFlash('"Welcome in! Stay safe out there, trainer."','#7fd6ff');
+}
+function eeveeDialog(){
+  S.eeveeShiny=Math.random()<0.1; // re-rolls each time you look
+  if(S.room&&S.room.eevee){interiorScene.remove(S.room.eevee);const ev=makeCreature(SPECIES[byName['Cubbin']],0.85,S.eeveeShiny);ev.position.set(S.room.eeveePos.x,0,S.room.eeveePos.z);interiorScene.add(ev);S.room.eevee=ev;}
+  S.mode='cutscene';S.busy=true;
+  let m=document.getElementById('eevmodal');
+  if(!m){m=document.createElement('div');m.id='eevmodal';m.style.cssText='position:fixed;inset:0;z-index:18;background:rgba(0,0,10,.85);display:flex;align-items:center;justify-content:center';document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:#161628;border:3px solid #ffd700;border-radius:16px;padding:26px;width:460px;max-width:92%;text-align:center">
+    <div style="font-size:22px;color:#ffd700;font-weight:800">${S.eeveeShiny?'✨ A SHINY Cubbin!':'A Cubbin!'}</div>
+    <div style="color:#dde;margin:12px 0 20px;font-size:16px">${S.eeveeShiny?'Whoa — this Cubbin is SHINY! Take it, or leave it to look again?':'A cute Cubbin looks up at you. Take it, or leave it to look again?'}</div>
+    <div id="eev-btns" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
+  const b=m.querySelector('#eev-btns');
+  const take=document.createElement('button');take.className='btn green';take.textContent='✋ Take it!';take.onclick=()=>{
+    const ev=mkMon(spByName('Cubbin'),5);ev.shiny=S.eeveeShiny;if(S.party.length<6)S.party.push(ev);else S.box.push(ev);
+    S.caught++;if(S.eeveeShiny)S.shiniesFound++;S.eeveeTaken=true;updateHud();
+    if(S.room.eevee){interiorScene.remove(S.room.eevee);S.room.eevee=null;}
+    m.style.display='none';S.mode='interior';S.busy=false;showFlash((S.eeveeShiny?'✨ ':'')+'Cubbin joined your team!','#2ecc71');
+  };
+  const leave=document.createElement('button');leave.className='btn';leave.textContent='↩ Leave it (look again)';leave.onclick=()=>{m.style.display='none';S.mode='interior';S.busy=false;};
+  b.appendChild(take);b.appendChild(leave);m.style.display='flex';
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(S.mode==='world'&&!S.busy)updateWorld(dt);
+  else if(S.mode==='interior'&&!S.busy)updateInterior(dt);
+  // idle creature bob in battle
+  battleAnimT+=dt;
+  [bEnemyMesh,bPlayerMesh].forEach(m=>{if(m){m.position.y=Math.abs(Math.sin(battleAnimT*2))*0.12;if(m._bump>0){m._bump--;m.rotation.z=(Math.random()-.5)*0.3;}else m.rotation.z=0;}});
+  renderer.render(S.mode==='battle'?battleScene:(S.mode==='interior'?interiorScene:worldScene),camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ============================================================
+// CONTROLLER (gamepad) — Switch Pro, Xbox, PlayStation, etc.
+//   Left stick / D-pad = move · Right stick = look · A = interact/confirm
+//   B/X/Y = back · + (Start) = Settings · − (Select) = Party
+// ============================================================
+let GPM={up:false,down:false,left:false,right:false};
+let gpPrev={}, gpIndex=0, gpSig='', gpNavDir=null, gpNavTime=0;
+(function(){const s=document.createElement('style');s.textContent='.gp-focus{outline:4px solid #ffd700 !important;outline-offset:2px;box-shadow:0 0 16px #ffd700 !important;border-radius:8px}';document.head.appendChild(s);})();
+function gpEdge(n,d){const w=gpPrev[n];gpPrev[n]=d;return d&&!w;}
+function gpVis(id){const e=document.getElementById(id);return e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none';}
+function gpButtons(){
+  if(gpVis('setmodal'))return [...document.querySelectorAll('#setmodal button')];
+  if(gpVis('aboutmodal'))return [...document.querySelectorAll('#aboutmodal button')];
+  if(gpVis('oldman'))return [...document.querySelectorAll('#oldman-btns button')];
+  if(gpVis('quizmodal'))return [...document.querySelectorAll('#quiz-btns button')];
+  if(gpVis('sqmodal'))return [...document.querySelectorAll('#sq-btns button')];
+  if(gpVis('modal'))return [...document.querySelectorAll('#modal button')];
+  if(gpVis('party'))return [...document.querySelectorAll('#party .pcell, #party button')];
+  if(gpVis('box'))return [...document.querySelectorAll('#box .boxcell, #box button')];
+  if(gpVis('bagmenu'))return [...document.querySelectorAll('#bagmenu .bagbtn')];
+  if(S.mode==='battle'&&gpVis('battle-ui'))return [...document.querySelectorAll('#bacts .abtn')].filter(b=>!b.disabled);
+  if(gpVis('starter'))return [...document.querySelectorAll('#starter .scard')];
+  if(gpVis('customize'))return [...document.querySelectorAll('#customize button, #customize .swb')];
+  if(gpVis('title'))return [...document.querySelectorAll('#title button')].filter(b=>b.offsetParent!==null);
+  return [];
+}
+function gpClearFocus(){document.querySelectorAll('.gp-focus').forEach(e=>e.classList.remove('gp-focus'));}
+function pollGamepads(){
+  const pads=navigator.getGamepads?navigator.getGamepads():[];
+  let gp=null;for(const p of pads)if(p){gp=p;break;}
+  if(gp){
+    const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed), ax=gp.axes||[];
+    const lx=ax[0]||0, ly=ax[1]||0, rx=ax[2]||0, ry=ax[3]||0, MOVE=0.5, MENU=0.7;
+    const list=gpButtons(), menuMode=list.length>0;
+    const eA=gpEdge('A',b(0)||b(1)), eB=gpEdge('B',b(2)||b(3)), eStart=gpEdge('start',b(9)), eSelect=gpEdge('select',b(8));
+    if(menuMode){
+      GPM.up=GPM.down=GPM.left=GPM.right=false;
+      const sig=list.length+'|'+(list[0]?(list[0].id||list[0].className):'');
+      if(sig!==gpSig){gpSig=sig;gpIndex=0;gpNavDir=null;}
+      gpIndex=Math.max(0,Math.min(gpIndex,list.length-1));
+      const nUp=b(12)||ly<-MENU,nDown=b(13)||ly>MENU,nLeft=b(14)||lx<-MENU,nRight=b(15)||lx>MENU;
+      const dir=nUp?'u':nDown?'d':nLeft?'l':nRight?'r':null, now=performance.now();
+      if(dir){if(dir!==gpNavDir||now-gpNavTime>240){if(dir==='u'||dir==='l')gpIndex=(gpIndex-1+list.length)%list.length;else gpIndex=(gpIndex+1)%list.length;gpNavTime=now;gpNavDir=dir;}}else gpNavDir=null;
+      gpClearFocus();if(list[gpIndex])list[gpIndex].classList.add('gp-focus');
+      if(eA&&list[gpIndex])list[gpIndex].click();
+      if(eB){const back=list.find(e=>/back|leave|close|cancel|later|no|↩|←/i.test((e.textContent||'').trim()));if(back)back.click();}
+    }else{
+      gpClearFocus();gpNavDir=null;
+      GPM.up=b(12)||ly<-MOVE;GPM.down=b(13)||ly>MOVE;GPM.left=b(14)||lx<-MOVE;GPM.right=b(15)||lx>MOVE;
+      if(Math.abs(rx)>0.15)camYaw-=rx*0.045;
+      if(Math.abs(ry)>0.15)camPitch=Math.max(0.18,Math.min(1.2,camPitch+ry*0.03));
+      if(eA&&(S.mode==='world'||S.mode==='interior'))doInteract();
+      if(eSelect&&(S.mode==='world'||S.mode==='interior'))showParty();
+      if(eStart&&S.mode!=='title')openSettings();
+    }
+  }
+  requestAnimationFrame(pollGamepads);
+}
+addEventListener('gamepadconnected',()=>{try{showFlash('🎮 Controller connected!','#2ecc71');}catch(e){}});
+pollGamepads();
+
+})(); }
+</script>
+</body>
+</html>
