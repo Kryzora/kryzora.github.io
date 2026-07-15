@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Kryzora Realms</title>
+<!-- Installable app: "Add to Home Screen" makes it a fullscreen personal app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kryzora Realms">
+<meta name="theme-color" content="#161628">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='38'%20fill='%232ecccc'/%3E%3Ctext%20x='90'%20y='128'%20font-size='120'%20text-anchor='middle'%20fill='%23161628'%20font-family='Arial'%20font-weight='bold'%3EK%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -125,6 +132,36 @@ html,body{height:100%;background:#0a0a14;font-family:'Nunito',sans-serif;font-we
 </div>
 <div id="hint" class="hidden">WASD / Arrows to move · walk in tall grass to find monsters · P = Party · E = interact</div>
 <div id="prompt"></div>
+
+<!-- DEVICE PICKER — shown before the game so you choose how you play -->
+<div id="devicepick">
+  <h1 style="font-family:'Pixelify Sans',sans-serif;font-size:44px;color:#2ecccc;text-shadow:0 3px 0 #0a0a14">KRYZORA REALMS</h1>
+  <div style="font-size:20px;color:#cdd">How are you playing?</div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+    <button class="btn green" onclick="pickDevice(true)">📱 Mobile / Touch</button>
+    <button class="btn" onclick="pickDevice(false)">⌨️ Keyboard / Controller</button>
+  </div>
+  <div style="font-size:13px;color:#8898b0;max-width:340px">On a phone or tablet? Pick Mobile for on-screen controls. On a computer? Pick Keyboard.</div>
+</div>
+
+<!-- MOBILE TOUCH CONTROLS -->
+<div id="mobile-controls" class="hidden">
+  <div id="mstick"><div id="mstick-thumb"></div></div>
+  <div id="mbtns">
+    <button id="mb-a" class="mbtn">A</button>
+    <button id="mb-p" class="mbtn small">🐾</button>
+  </div>
+</div>
+<style>
+#devicepick{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#161628,#0a0a14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px}
+#mobile-controls{position:fixed;inset:0;z-index:8;pointer-events:none}
+#mstick{position:absolute;left:24px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
+#mstick-thumb{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff}
+#mbtns{position:absolute;right:22px;bottom:30px;display:flex;flex-direction:column;gap:14px;align-items:center;pointer-events:auto}
+.mbtn{width:80px;height:80px;border-radius:50%;border:3px solid #ffffff55;background:rgba(46,204,113,.9);color:#fff;font-size:28px;font-weight:900;font-family:inherit;cursor:pointer;touch-action:none;user-select:none}
+.mbtn.small{width:62px;height:62px;font-size:24px;background:rgba(58,106,208,.9)}
+.mbtn:active{transform:scale(.92)}
+</style>
 
 <!-- TITLE -->
 <div id="title">
@@ -1583,6 +1620,9 @@ function loop(now){
   battleAnimT+=dt;
   [bEnemyMesh,bPlayerMesh].forEach(m=>{if(m){m.position.y=Math.abs(Math.sin(battleAnimT*2))*0.12;if(m._bump>0){m._bump--;m.rotation.z=(Math.random()-.5)*0.3;}else m.rotation.z=0;}});
   renderer.render(S.mode==='battle'?battleScene:(S.mode==='interior'?interiorScene:worldScene),camera);
+  // show the mobile touch controls only while exploring in mobile mode
+  const _mc=document.getElementById('mobile-controls');
+  if(_mc)_mc.classList.toggle('hidden',!(S.mobile&&(S.mode==='world'||S.mode==='interior')));
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1647,6 +1687,39 @@ function pollGamepads(){
 }
 addEventListener('gamepadconnected',()=>{try{showFlash('🎮 Controller connected!','#2ecc71');}catch(e){}});
 pollGamepads();
+
+// ============================================================
+// MOBILE MODE — device picker + on-screen touch controls
+// ============================================================
+S.mobile=false;
+window.pickDevice=function(isMobile){
+  S.mobile=!!isMobile;
+  const dp=document.getElementById('devicepick'); if(dp)dp.style.display='none';
+};
+(function(){
+  const stick=document.getElementById('mstick'), thumb=document.getElementById('mstick-thumb');
+  if(stick){
+    let active=false, cx=0, cy=0; const R=56, DZ=0.32;
+    const setDir=(nx,ny)=>{GPM.up=ny<-DZ;GPM.down=ny>DZ;GPM.left=nx<-DZ;GPM.right=nx>DZ;};
+    const pos=e=>e.touches&&e.touches[0]?e.touches[0]:e;
+    const move=e=>{if(!active)return;const t=pos(e);const dx=t.clientX-cx,dy=t.clientY-cy,d=Math.hypot(dx,dy)||1,cl=Math.min(d,R);thumb.style.transform=`translate(${dx/d*cl}px,${dy/d*cl}px)`;setDir(dx/R,dy/R);if(e.cancelable&&e.preventDefault)e.preventDefault();};
+    const start=e=>{active=true;const r=stick.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;move(e);};
+    const end=()=>{active=false;GPM.up=GPM.down=GPM.left=GPM.right=false;thumb.style.transform='translate(0,0)';};
+    stick.addEventListener('touchstart',start,{passive:false});
+    stick.addEventListener('touchmove',move,{passive:false});
+    stick.addEventListener('touchend',end);stick.addEventListener('touchcancel',end);
+    stick.addEventListener('mousedown',start);addEventListener('mousemove',e=>{if(active)move(e);});addEventListener('mouseup',end);
+  }
+  const bindBtn=(id,fn)=>{const b=document.getElementById(id);if(!b)return;const go=e=>{if(e.cancelable&&e.preventDefault)e.preventDefault();fn();};b.addEventListener('touchstart',go,{passive:false});b.addEventListener('click',go);};
+  bindBtn('mb-a',()=>doInteract());
+  bindBtn('mb-p',()=>showParty());
+  // drag anywhere on the 3D view to rotate the camera (phones have no mouse)
+  let td=false,tx=0,ty=0;
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length){td=true;tx=e.touches[0].clientX;ty=e.touches[0].clientY;}},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(!td||!e.touches.length)return;const t=e.touches[0];camYaw-=(t.clientX-tx)*0.006;camPitch=Math.max(0.18,Math.min(1.2,camPitch+(t.clientY-ty)*0.005));tx=t.clientX;ty=t.clientY;},{passive:true});
+  canvas.addEventListener('touchend',()=>{td=false;});
+  // (the main render loop shows/hides #mobile-controls based on S.mobile + mode)
+})();
 
 })(); }
 </script>
